@@ -1,7 +1,7 @@
 # Code Particles
 
 <p align="center">
-  <img src="logo.jpg" width="128" height="128" style="border-radius: 22%;" alt="Code Particles Logo">
+  <img src="logo.png" width="640" alt="Code Particles Logo">
 </p>
 
 <p align="center">
