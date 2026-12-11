@@ -4,22 +4,22 @@ import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        registerBundledFonts()
+        Self.registerBundledFonts()
     }
 
-    private func registerBundledFonts() {
-        guard let fontsURL = Bundle.main.url(forResource: "Fonts", withExtension: nil, subdirectory: nil)
-            ?? Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: "Fonts")?.first?.deletingLastPathComponent(),
-            let files = try? FileManager.default.contentsOfDirectory(at: fontsURL, includingPropertiesForKeys: nil)
-        else {
-            // UIAppFonts in Info.plist also registers the font; this is the fallback.
-            if let url = Bundle.main.url(forResource: "JetBrainsMono-wght", withExtension: "ttf", subdirectory: "Fonts") {
-                CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-            }
-            return
+    static func registerBundledFonts() {
+        // UIAppFonts in Info.plist also registers the font; this explicit
+        // per-process registration covers both layouts (Fonts/ subdir or
+        // flat Resources) across build configurations.
+        var urls = Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: "Fonts") ?? []
+        if urls.isEmpty {
+            urls = Bundle.main.urls(forResourcesWithExtension: "ttf", subdirectory: nil) ?? []
         }
-        for file in files where file.pathExtension == "ttf" {
-            CTFontManagerRegisterFontsForURL(file as CFURL, .process, nil)
+        for url in urls {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+        if let url = Bundle.main.url(forResource: "JetBrainsMono-wght", withExtension: "ttf", subdirectory: "Fonts") {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
         }
     }
 }
@@ -27,6 +27,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @main
 struct CodeParticlesApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
+    init() {
+        // Register before the first scene renders so Font.custom resolves.
+        AppDelegate.registerBundledFonts()
+    }
+
     @AppStorage("themeMode") private var themeModeRaw: String = ThemeMode.system.rawValue
 
     private var themeMode: ThemeMode {

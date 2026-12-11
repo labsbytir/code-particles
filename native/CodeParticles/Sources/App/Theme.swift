@@ -138,7 +138,10 @@ extension Font {
     /// JetBrains Mono is the app-wide font (sans and mono alike), matching
     /// the Tauri build's `--font-sans`/`--font-mono` setup.
     public static func appFont(size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        Font.custom("JetBrains Mono", size: size).weight(weight)
+        // PostScript name of the variable font's default instance; the
+        // family name ("JetBrains Mono") does not resolve reliably for
+        // variable fonts via Font.custom on macOS.
+        Font.custom("JetBrainsMono-Regular", size: size).weight(weight)
     }
 
     public static func monoFont(size: CGFloat, weight: Font.Weight = .regular) -> Font {
