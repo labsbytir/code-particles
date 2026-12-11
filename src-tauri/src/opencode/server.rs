@@ -42,7 +42,7 @@ struct ServerInner {
     events_abort: Option<tokio::task::AbortHandle>,
 }
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct OpencodeServerState {
     inner: Arc<Mutex<ServerInner>>,
 }
@@ -71,7 +71,7 @@ impl OpencodeServerState {
         Some((inner.base_url.clone()?, inner.password.clone()?))
     }
 
-    async fn push_log(&self, line: String) {
+    pub(crate) async fn push_log(&self, line: String) {
         let mut inner = self.inner.lock().await;
         inner.log_tail.push_back(line);
         while inner.log_tail.len() > LOG_TAIL_CAP {
@@ -147,16 +147,21 @@ pub async fn opencode_server_stop(
 #[tauri::command]
 pub async fn opencode_server_start(
     state: State<'_, OpencodeServerState>,
+    app: tauri::AppHandle,
     binary: String,
 ) -> Result<ServerStatus, String> {
     run_guarded_async("opencode_server_start", async move {
-        start_server(&state, &binary).await?;
+        start_server(&state, app, &binary).await?;
         Ok(state.snapshot().await)
     })
     .await
 }
 
-async fn start_server(state: &OpencodeServerState, binary: &str) -> Result<(), String> {
+async fn start_server(
+    state: &OpencodeServerState,
+    app: tauri::AppHandle,
+    binary: &str,
+) -> Result<(), String> {
     {
         let inner = state.inner.lock().await;
         if inner.child.is_some() && (inner.state == "ready" || inner.state == "starting") {
@@ -261,7 +266,7 @@ async fn start_server(state: &OpencodeServerState, binary: &str) -> Result<(), S
 
     if ready {
         state.set_state("ready", None).await;
-        super::events::start_bridge(state).await;
+        super::events::start_bridge(state, app).await;
     } else {
         state
             .set_state(
