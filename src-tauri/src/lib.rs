@@ -3,6 +3,7 @@ mod api_server;
 mod clip_server;
 mod commands;
 mod cors;
+mod opencode;
 mod panic_guard;
 mod proxy;
 mod server_bind;
@@ -676,6 +677,10 @@ pub fn run() {
             commands::fs::get_file_md5,
             commands::fs::read_file_as_base64,
             commands::project::create_project,
+            opencode::binary::opencode_detect_binary,
+            opencode::binary::opencode_install_plan,
+            opencode::binary::opencode_install_binary,
+            opencode::binary::opencode_upgrade_binary,
             commands::project::open_project,
             commands::project::open_project_folder,
             commands::project::open_path_in_project,
