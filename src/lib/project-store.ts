@@ -428,6 +428,42 @@ export async function loadOutputLanguage(projectId?: string): Promise<OutputLang
   return (await store.get<OutputLanguage>(OUTPUT_LANGUAGE_KEY)) ?? null
 }
 
+// ── OpenCode chat preferences ──────────────────────────────────────────
+
+const OPENCODE_BINARY_PATH_KEY = "opencodeBinaryPath"
+const OPENCODE_SELECTION_KEY = "opencodeSelection"
+
+export interface OpencodePersistedSelection {
+  providerID: string
+  modelID: string
+  variant?: string
+  agentID?: string
+}
+
+export async function loadOpencodeBinaryOverride(): Promise<string | null> {
+  const store = await getStore()
+  return (await store.get<string>(OPENCODE_BINARY_PATH_KEY)) ?? null
+}
+
+export async function saveOpencodeBinaryOverride(path: string | null): Promise<void> {
+  const store = await getStore()
+  if (path) {
+    await store.set(OPENCODE_BINARY_PATH_KEY, path)
+  } else {
+    await store.delete(OPENCODE_BINARY_PATH_KEY)
+  }
+}
+
+export async function loadOpencodeSelection(): Promise<OpencodePersistedSelection | null> {
+  const store = await getStore()
+  return (await store.get<OpencodePersistedSelection>(OPENCODE_SELECTION_KEY)) ?? null
+}
+
+export async function saveOpencodeSelection(selection: OpencodePersistedSelection): Promise<void> {
+  const store = await getStore()
+  await store.set(OPENCODE_SELECTION_KEY, selection)
+}
+
 export async function saveProjectFileSyncEnabled(enabled: boolean, projectId?: string): Promise<void> {
   const store = await getStore()
   if (projectId) {
