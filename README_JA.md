@@ -50,13 +50,13 @@
 - **Mermaid 図表レンダリング** — チャットとプレビューで Mermaid コードブロックを直接描画し、構文エラーはコンパクトなエラーカードで表示
 - **非同期レビューシステム** — LLM が人間の判断を要する項目を作成し、定義済みアクションと事前生成された検索クエリを付与
 - **Chrome Web Clipper** — Web ページをワンクリックで取り込み、知識ベースへ自動インジェスト
-- **ローカル HTTP API + MCP Server + AI Agent Skill** — `127.0.0.1:19828` の JSON API と同梱 MCP Server でハイブリッド検索、ファイル読み取り、グラフ探索、ソース再スキャンを提供。専用の [agent skill](https://github.com/labsbytir/code-particles_skill) はワンコマンドで Claude Code / Codex に追加可能（`npx skills add …`）
+- **ローカル HTTP API + MCP Server + AI Agent Skill** — `127.0.0.1:19828` の JSON API と同梱 MCP Server でハイブリッド検索、ファイル読み取り、グラフ探索、ソース再スキャンを提供。専用の [agent skill](https://github.com/nashsu/llm_wiki_skill) はワンコマンドで Claude Code / Codex に追加可能（`npx skills add …`）
 
 ## これは何ですか？
 
 Code Particles は、手元の文書を整理された相互リンク付きの知識ベースへ自動変換するクロスプラットフォームのデスクトップアプリです。従来の RAG のように毎回ゼロから検索して回答するのではなく、LLM が資料から**永続的な Wiki を増分的に構築・維持**します。知識は一度コンパイルされた後は継続的に更新され、質問のたびに再推論する必要はありません。
 
-このプロジェクトは、LLM を使ってパーソナル知識ベースを構築する方法論である [Karpathy の Code Particles パターン](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) に基づいています。llm_wiki は [nash_su](https://x.com/nash_su) によって作成・メンテナンスされ、コアアイデアを実用的なデスクトップアプリとして実装し、大幅な拡張を加えています。
+このプロジェクトは、LLM を使ってパーソナル知識ベースを構築する方法論である [Karpathy の LLM Wiki パターン](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) に基づいています。Code Particles は [nash_su](https://x.com/nash_su) が作成・メンテナンスした [llm_wiki](https://github.com/nashsu/llm_wiki) のフォークで、コアとなるアイデアを実用的なデスクトップアプリとして実装し、大幅な拡張を加えています。Code Particles は labsbytir がメンテナンスし、GPL-3.0 で配布されています。
 
 <p align="center">
   <img src="assets/llm_wiki_arch.jpg" width="100%" alt="Code Particles アーキテクチャ">
@@ -419,7 +419,7 @@ Code Particles は、手元の文書を整理された相互リンク付きの�
 #   Linux:   sudo apt install protobuf-compiler
 #   Windows: choco install protoc
 git clone https://github.com/labsbytir/code-particles.git
-cd llm_wiki
+cd code-particles
 npm install
 npm --prefix mcp-server ci && npm run mcp:build   # mcp-server/dist は Tauri リソースとして同梱されます
 npm run tauri dev      # 開発モード
@@ -468,12 +468,12 @@ MCP 互換クライアント向けに、Code Particles には `mcp-server/` も�
 Code Particles 用の **agent skill** は別リポジトリで管理されています。Claude Code / Codex / skills 互換のランタイムにインストールできます。
 
 ```bash
-npx skills add https://github.com/labsbytir/code-particles_skill.git --skill llm-wiki
+npx skills add https://github.com/nashsu/llm_wiki_skill.git --skill llm-wiki
 ```
 
 インストール後、エージェントは「自分の Code Particles に X について何が書かれている？」「自分の知識ベースで Y を検索して」「自分の Wiki グラフで Z の近傍を表示して」「ソースを再スキャンして」といった依頼に対し、ローカルで動いているアプリと直接通信して応答します。デフォルトは読み取り専用で、アプリ内で確認できるよう Wiki ページのパスを引用します。
 
-- **Skill リポジトリ**: <https://github.com/labsbytir/code-particles_skill>
+- **Skill リポジトリ**: <https://github.com/nashsu/llm_wiki_skill>
 - **トリガー制約**: 「ノートを検索して」「Obsidian / Notion / Logseq を見て」のような汎用的な依頼には**意図的に反応しません**。Code Particles / `my wiki` / `知識庫` / `知識ベース` を明示した場合のみ起動します。
 
 ## プロジェクト構成

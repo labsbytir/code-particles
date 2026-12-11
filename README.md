@@ -50,7 +50,7 @@
 - **Mermaid Diagram Rendering** — render Mermaid code blocks directly in chat and preview, with compact syntax-error cards instead of raw parser output
 - **Async Review System** — LLM flags items for human judgment, predefined actions, pre-generated search queries
 - **Chrome Web Clipper** — one-click web page capture with auto-ingest into knowledge base
-- **Local HTTP API + MCP Server + AI Agent Skill** — built-in `127.0.0.1:19828` JSON API and bundled MCP server for hybrid search, file read, graph traversal, and source rescan; ready-made [agent skill](https://github.com/labsbytir/code-particles_skill) installs into Claude Code / Codex with one command (`npx skills add …`)
+- **Local HTTP API + MCP Server + AI Agent Skill** — built-in `127.0.0.1:19828` JSON API and bundled MCP server for hybrid search, file read, graph traversal, and source rescan; ready-made [agent skill](https://github.com/nashsu/llm_wiki_skill) installs into Claude Code / Codex with one command (`npx skills add …`)
 
 ## What is this?
 
@@ -410,7 +410,7 @@ Download from [Releases](https://github.com/labsbytir/code-particles/releases):
 #   Linux:  sudo apt install protobuf-compiler
 #   Windows: choco install protoc
 git clone https://github.com/labsbytir/code-particles.git
-cd llm_wiki
+cd code-particles
 npm install
 npm --prefix mcp-server ci && npm run mcp:build   # mcp-server/dist is bundled as a Tauri resource
 npm run tauri dev      # Development
@@ -462,12 +462,12 @@ For MCP-compatible clients, Code Particles also includes a local MCP server in `
 A ready-made **agent skill** for Code Particles lives in its own repo. Install it into Claude Code / Codex / any skills-compatible runtime:
 
 ```bash
-npx skills add https://github.com/labsbytir/code-particles_skill.git --skill llm-wiki
+npx skills add https://github.com/nashsu/llm_wiki_skill.git --skill llm-wiki
 ```
 
 After install, the agent can answer prompts like "what does my Code Particles say about X", "search my 知识库 for Y", "show the neighborhood of node Z in my wiki graph", and "rescan my wiki sources" by talking to your locally-running app — read-only by default, citing wiki page paths so you can verify in-app.
 
-- **Skill repo**: <https://github.com/labsbytir/code-particles_skill>
+- **Skill repo**: <https://github.com/nashsu/llm_wiki_skill>
 - **Trigger discipline**: it intentionally does **not** trigger on generic "search my notes" / "check my Obsidian / Notion / Logseq" — only when you explicitly name Code Particles / `my wiki` / `知识库`.
 
 ## Project Structure

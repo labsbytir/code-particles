@@ -50,13 +50,13 @@
 - **Mermaid 流程图渲染** — 聊天和预览中可直接渲染 Mermaid 代码块，语法错误会显示为紧凑错误卡片
 - **异步审核系统** — LLM 在摄入时标记需人工判断的项，预定义操作，预生成搜索查询
 - **Chrome 网页剪藏** — 一键捕获网页内容，自动摄入知识库
-- **本地 HTTP API + MCP Server + AI Agent Skill** — 内置 `127.0.0.1:19828` JSON API 和随包提供的 MCP Server，支持 Hybrid 检索、文件读取、知识图谱遍历、源资料重新扫描；配套 [agent skill](https://github.com/labsbytir/code-particles_skill) 一行命令接入 Claude Code / Codex（`npx skills add …`）
+- **本地 HTTP API + MCP Server + AI Agent Skill** — 内置 `127.0.0.1:19828` JSON API 和随包提供的 MCP Server，支持 Hybrid 检索、文件读取、知识图谱遍历、源资料重新扫描；配套 [agent skill](https://github.com/nashsu/llm_wiki_skill) 一行命令接入 Claude Code / Codex（`npx skills add …`）
 
 ## 这是什么？
 
 Code Particles 是一个跨平台桌面应用，能将你的文档自动转化为有组织、相互关联的知识库。与传统 RAG（每次查询都从头检索和回答）不同，LLM 会从你的资料中**增量构建并维护一个持久化的 Wiki**。知识只编译一次并持续更新，而非每次查询都重新推导。
 
-本项目基于 [Karpathy 的 Code Particles 方法论](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) —— 一套使用 LLM 构建个人知识库的方法论。llm_wiki 由 [nash_su](https://x.com/nash_su) 创建和维护，并在保留核心理念的基础上，将其实现为完整桌面应用，加入了大量增强。
+本项目基于 [Karpathy 的 LLM Wiki 方法论](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) —— 一套使用 LLM 构建个人知识库的方法论。Code Particles 是 [nashsu/llm_wiki](https://github.com/nashsu/llm_wiki) 的分支（fork），原项目由 [nash_su](https://x.com/nash_su) 创建和维护，并在保留核心理念的基础上，将其实现为完整桌面应用，加入了大量增强。Code Particles 由 labsbytir 维护，以 GPL-3.0 分发。
 
 <p align="center">
   <img src="assets/llm_wiki_arch.jpg" width="100%" alt="Code Particles 架构图">
@@ -410,7 +410,7 @@ Code Particles 是一个跨平台桌面应用，能将你的文档自动转化�
 #   Linux：  sudo apt install protobuf-compiler
 #   Windows：choco install protoc
 git clone https://github.com/labsbytir/code-particles.git
-cd llm_wiki
+cd code-particles
 npm install
 npm --prefix mcp-server ci && npm run mcp:build   # mcp-server/dist 会作为 Tauri 资源打包
 npm run tauri dev      # 开发模式
@@ -459,12 +459,12 @@ Code Particles 内置一个本地 HTTP API（监听 `http://127.0.0.1:19828`，T
 Code Particles 配套的 **agent skill** 单独维护在另一个仓库。把它装进 Claude Code / Codex / 任意兼容 skills 的 runtime：
 
 ```bash
-npx skills add https://github.com/labsbytir/code-particles_skill.git --skill llm-wiki
+npx skills add https://github.com/nashsu/llm_wiki_skill.git --skill llm-wiki
 ```
 
 安装完成后，Agent 就能响应 "我的 Code Particles 里关于 X 是怎么说的"、"在我的知识库里搜 Y"、"展示我 wiki 图谱里 Z 的邻居"、"重新索引我的资料源" 等请求——直接调用本机运行的 App，默认只读，引用 wiki 页面路径方便你在 App 内核对。
 
-- **Skill 仓库**：<https://github.com/labsbytir/code-particles_skill>
+- **Skill 仓库**：<https://github.com/nashsu/llm_wiki_skill>
 - **触发约束**：刻意**不会**响应"搜我的笔记"/"看我的 Obsidian / Notion / Logseq"这类泛指的请求——只有你明确说 Code Particles / `我的 wiki` / `我的知识库` 时才会被调用。
 
 ## 项目结构

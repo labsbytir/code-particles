@@ -37,9 +37,9 @@ Example MCP client config:
 ```json
 {
   "mcpServers": {
-    "llm-wiki": {
+    "code-particles": {
       "command": "node",
-      "args": ["/absolute/path/to/llm_wiki/mcp-server/dist/src/index.js"],
+      "args": ["/absolute/path/to/code-particles/mcp-server/dist/src/index.js"],
       "env": {
         "CODE_PARTICLES_API_TOKEN": "your-token"
       }
