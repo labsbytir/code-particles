@@ -624,6 +624,7 @@ pub fn run() {
             // frontend-generated stream id. Populated by claude_cli_spawn,
             // drained on process exit or by claude_cli_kill.
             app.manage(commands::claude_cli::ClaudeCliState::default());
+            app.manage(opencode::server::OpencodeServerState::default());
             app.manage(commands::codex_cli::CodexCliState::default());
             app.manage(commands::file_sync::FileSyncState::default());
             app.manage(agent::session::AgentSessionStore::default());
@@ -681,6 +682,9 @@ pub fn run() {
             opencode::binary::opencode_install_plan,
             opencode::binary::opencode_install_binary,
             opencode::binary::opencode_upgrade_binary,
+            opencode::server::opencode_server_start,
+            opencode::server::opencode_server_stop,
+            opencode::server::opencode_server_status,
             commands::project::open_project,
             commands::project::open_project_folder,
             commands::project::open_path_in_project,
