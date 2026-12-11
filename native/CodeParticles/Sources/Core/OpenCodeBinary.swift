@@ -4,6 +4,9 @@ public struct OpenCodeBinaryInfo: Sendable {
     public var path: String?
     public var version: String?
     public var checked: [String]
+    /// Paths found by the Spotlight trace that exist on disk but are not
+    /// yet accessible (sandbox grant needed before they can be used).
+    public var locatedPaths: [String] = []
 }
 
 public enum OpenCodeInstallPlan: Sendable {
@@ -46,6 +49,85 @@ public enum OpenCodeBinary {
         }
     }
 
+    /// Extra bin dirs GUI-launched processes often miss in PATH
+    /// (Homebrew, Volta, Bun, mise/asdf shims, npm-global).
+    public static func augmentedPathDirs(home: URL) -> [URL] {
+        [
+            URL(fileURLWithPath: "/opt/homebrew/bin"),
+            URL(fileURLWithPath: "/usr/local/bin"),
+            home.appendingPathComponent(".volta/bin"),
+            home.appendingPathComponent(".local/bin"),
+            home.appendingPathComponent(".bun/bin"),
+            home.appendingPathComponent(".opencode/bin"),
+            home.appendingPathComponent(".npm-global/bin"),
+            home.appendingPathComponent(".asdf/shims"),
+            home.appendingPathComponent(".local/share/mise/shims"),
+            home.appendingPathComponent(".deno/bin"),
+        ]
+    }
+
+    /// Version-manager and desktop-app install locations whose exact
+    /// subpaths vary (globbed, newest directory first).
+    public static func globbedCandidates(home: URL) -> [URL] {
+        var out: [URL] = []
+        let fm = FileManager.default
+        let patterns: [(URL, String)] = [
+            (home.appendingPathComponent("Library/Application Support/ai.opencode.desktop/cli"), "opencode-cli"),
+            (home.appendingPathComponent(".volta/tools/image"), "bin/opencode"),
+            (home.appendingPathComponent(".local/share/mise/installs/opencode"), "bin/opencode"),
+            (home.appendingPathComponent(".nvm/versions/node"), "bin/opencode"),
+        ]
+        for (root, leaf) in patterns {
+            guard let entries = try? fm.contentsOfDirectory(
+                at: root, includingPropertiesForKeys: [.isDirectoryKey]
+            ) else { continue }
+            for dir in entries.sorted(by: { $0.lastPathComponent > $1.lastPathComponent }) {
+                out.append(dir.appendingPathComponent(leaf))
+            }
+        }
+        return out
+    }
+
+    /// Spotlight-index trace (fast, system-wide filename search). Returns
+    /// candidate paths; access to them still requires sandbox grants.
+    @MainActor
+    public static func spotlightSearch(timeout: TimeInterval = 4) async -> [URL] {
+        await withCheckedContinuation { continuation in
+            let query = NSMetadataQuery()
+            query.searchScopes = [NSMetadataQueryLocalComputerScope]
+            query.predicate = NSPredicate(
+                format: "kMDItemFSName == 'opencode' || kMDItemFSName == 'opencode-cli'")
+            var observer: NSObjectProtocol?
+            var resumed = false
+            let finish: () -> Void = {
+                query.stop()
+                if let observer { NotificationCenter.default.removeObserver(observer) }
+            }
+            let collect: () -> [URL] = {
+                (query.results ?? [])
+                    .compactMap { $0 as? NSMetadataItem }
+                    .compactMap { $0.value(forAttribute: "kMDItemPath") as? String }
+                    .map { URL(fileURLWithPath: $0) }
+            }
+            observer = NotificationCenter.default.addObserver(
+                forName: .NSMetadataQueryDidFinishGathering,
+                object: query, queue: .main
+            ) { _ in
+                guard !resumed else { return }
+                resumed = true
+                finish()
+                continuation.resume(returning: collect())
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + timeout) {
+                guard !resumed else { return }
+                resumed = true
+                finish()
+                continuation.resume(returning: collect())
+            }
+            query.start()
+        }
+    }
+
     /// Dotted-numeric comparison: "2.4.10" > "2.4.6".
     public static func isVersion(_ a: String, greaterThan b: String) -> Bool {
         let pa = a.split(separator: ".").map { Int($0) ?? 0 }
@@ -69,39 +151,143 @@ public enum OpenCodeBinary {
         return nil
     }
 
-    /// Probe every existing candidate (PATH first unless overridden) and
-    /// pick the newest version.
+    /// Tiered discovery: override → PATH + augmented dirs → known install
+    /// locations (incl. globs) → Spotlight trace. Picks the newest version
+    /// among executable candidates; paths found by the trace but not yet
+    /// accessible (sandbox) are reported in `locatedPaths` for granting.
     public static func detect(overridePath: String?) async -> OpenCodeBinaryInfo {
-        let home = URL(fileURLWithPath: NSHomeDirectory())
+        // Real home, not the sandbox container path: candidate locations
+        // are absolute user paths; sandbox grants mediate access to them.
+        let home = FileManager.default.homeDirectoryForCurrentUser
         let override = overridePath?.trimmingCharacters(in: .whitespaces)
         let hasOverride = override?.isEmpty == false
-        var searchOrder: [URL] = []
-        if !hasOverride {
-            searchOrder.append(contentsOf: pathLookupCandidates())
-        }
-        searchOrder.append(contentsOf: candidatePaths(overridePath: overridePath, home: home))
 
-        let checked = searchOrder.map(\.path)
+        var candidates: [URL] = []
+        if !hasOverride {
+            candidates.append(contentsOf: pathLookupCandidates())
+            candidates.append(contentsOf: augmentedPathDirs(home: home).map { $0.appendingPathComponent("opencode") })
+        }
+        candidates.append(contentsOf: candidatePaths(overridePath: overridePath, home: home))
+        candidates.append(contentsOf: globbedCandidates(home: home))
+
+        var seen = Set<String>()
+        candidates = candidates.filter { seen.insert($0.path).inserted }
+        var checked = candidates.map(\.path)
+
+        var probed: [(url: URL, version: String?)] = []
+        var located: [String] = []
+        for url in candidates {
+            if FileManager.default.isExecutableFile(atPath: url.path) {
+                probed.append((url, await probeVersion(url)))
+                if hasOverride { break }
+            }
+        }
+
+        if probed.isEmpty && !hasOverride {
+            // Search inside whatever folders the user has granted access to.
+            let grantedRoots = BookmarkStore.startAllGrantedAccess()
+            let grantedHits = findExecutables(in: grantedRoots)
+            for url in grantedHits where !seen.contains(url.path) {
+                seen.insert(url.path)
+                checked.append(url.path)
+                probed.append((url, await probeVersion(url)))
+            }
+        }
+
+        if probed.isEmpty && !hasOverride {
+            var hits = await spotlightSearch()
+            if hits.isEmpty {
+                hits = await Self.mdfindSearch()
+            }
+            for url in hits where !seen.contains(url.path) {
+                seen.insert(url.path)
+                checked.append(url.path)
+            }
+            for url in hits {
+                if FileManager.default.isExecutableFile(atPath: url.path) {
+                    probed.append((url, await probeVersion(url)))
+                } else {
+                    located.append(url.path)
+                }
+            }
+        } else if hasOverride, let override, probed.isEmpty {
+            located.append(override)
+        }
+        // Candidates that stat as executable but cannot be probed (exec
+        // denied by the sandbox) are still "located": granting their
+        // parent folder is what the prompt flow needs.
+        for entry in probed where entry.version == nil {
+            located.append(entry.url.path)
+        }
+
         var best: (url: URL, version: String?)? = nil
-        for url in searchOrder {
-            guard FileManager.default.isExecutableFile(atPath: url.path) else { continue }
-            let version = await probeVersion(url)
+        for entry in probed {
             if let current = best {
-                let currentVersion = current.version ?? "0"
-                if isVersion(version ?? "0", greaterThan: currentVersion) {
-                    best = (url, version)
+                if isVersion(entry.version ?? "0", greaterThan: current.version ?? "0") {
+                    best = entry
                 }
             } else {
-                best = (url, version)
+                best = entry
             }
-            // With an explicit override, only that path is considered.
             if hasOverride { break }
         }
+
         return OpenCodeBinaryInfo(
             path: best?.url.path,
             version: best?.version,
-            checked: checked
+            checked: checked,
+            locatedPaths: located.filter { $0 != best?.url.path }
         )
+    }
+
+    /// Bounded walk of user-granted folders for `opencode` /
+    /// `opencode-cli` executables (custom install locations). Depth-capped
+    /// and symlink-safe so a grant can never turn into a full-disk crawl.
+    public static func findExecutables(in roots: [URL], maxDepth: Int = 4) -> [URL] {
+        var found: [URL] = []
+        for root in roots {
+            guard let enumerator = FileManager.default.enumerator(
+                at: root,
+                includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey, .isExecutableKey],
+                options: [.skipsHiddenFiles]
+            ) else { continue }
+            for case let url as URL in enumerator {
+                if enumerator.level > maxDepth {
+                    enumerator.skipDescendants()
+                    continue
+                }
+                guard url.lastPathComponent == "opencode" || url.lastPathComponent == "opencode-cli" else { continue }
+                let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey, .isExecutableKey])
+                if values?.isDirectory == true || values?.isSymbolicLink == true { continue }
+                if values?.isExecutable == true {
+                    found.append(url)
+                }
+            }
+        }
+        return found
+    }
+
+    /// Fallback trace via the system Spotlight index daemon (`mdfind`),
+    /// used when NSMetadataQuery returns nothing (e.g. inside the sandbox).
+    public static func mdfindSearch() async -> [URL] {
+        var urls: [URL] = []
+        for name in ["opencode", "opencode-cli"] {
+            guard let output = await ProcessRunner.run(
+                executable: "/usr/bin/mdfind",
+                arguments: ["-name", name],
+                timeout: 10
+            ), output.status == 0 else { continue }
+            for line in output.stdout.split(separator: "\n") {
+                let path = String(line).trimmingCharacters(in: .whitespaces)
+                guard !path.isEmpty else { continue }
+                let url = URL(fileURLWithPath: path)
+                // mdfind also matches bundles and docs; keep plausible bins.
+                if url.lastPathComponent == "opencode" || url.lastPathComponent == "opencode-cli" {
+                    urls.append(url)
+                }
+            }
+        }
+        return urls
     }
 
     public static func probeVersion(_ binary: URL) async -> String? {

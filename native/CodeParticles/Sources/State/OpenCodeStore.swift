@@ -140,15 +140,26 @@ public final class OpenCodeStore: ObservableObject {
             if !promptedForBinaryGrant && grantedAccessURLs.isEmpty {
                 promptedForBinaryGrant = true
                 let home = FileManager.default.homeDirectoryForCurrentUser.path
+                var promptPaths: [String] = []
+                var seenPaths = Set<String>()
+                let locatedParents = info.locatedPaths.map {
+                    URL(fileURLWithPath: $0).deletingLastPathComponent().path
+                }
+                for path in locatedParents + [
+                    "/opt/homebrew/bin",
+                    home + "/.opencode",
+                    home + "/.config/opencode",
+                    home + "/.local/share/opencode",
+                ] where seenPaths.insert(path).inserted {
+                    promptPaths.append(path)
+                }
+                let foundNote = info.locatedPaths.isEmpty
+                    ? ""
+                    : " Found on this Mac: \(info.locatedPaths.joined(separator: ", "))."
                 let decision = await PermissionCenter.shared.prompt(AccessRequest(
                     title: "Allow access to your OpenCode installation?",
-                    message: "Code Particles runs in a sandbox container and could not find the opencode binary outside it. Grant access to the folders below so it can locate and run your existing OpenCode. Nothing outside the folders you pick is touched.",
-                    paths: [
-                        "/opt/homebrew/bin",
-                        home + "/.opencode",
-                        home + "/.config/opencode",
-                        home + "/.local/share/opencode",
-                    ],
+                    message: "Code Particles runs in a sandbox container and could not find the opencode binary outside it.\(foundNote) Grant access to the folders below so it can locate and run your existing OpenCode. Nothing outside the folders you pick is touched.",
+                    paths: promptPaths,
                     consentKey: "opencode-folders"
                 ))
                 if decision != .denied {
@@ -168,6 +179,9 @@ public final class OpenCodeStore: ObservableObject {
         panel.allowsMultipleSelection = true
         panel.canCreateDirectories = false
         panel.prompt = "Grant access"
+        if let first = binary?.locatedPaths.first {
+            panel.directoryURL = URL(fileURLWithPath: first).deletingLastPathComponent()
+        }
         panel.message = "Choose the folders containing your opencode binary and configuration. Code Particles keeps access only to folders you grant here."
         guard panel.runModal() == .OK, !panel.urls.isEmpty else { return }
         let urls = panel.urls

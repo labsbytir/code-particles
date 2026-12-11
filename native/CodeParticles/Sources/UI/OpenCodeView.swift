@@ -73,6 +73,18 @@ private struct SetupCard: View {
                     Text("Code Particles uses the OpenCode CLI installed on this device as its model source. Install it to continue.")
                         .font(.appFont(size: 13.5))
                         .foregroundStyle(palette.mutedForeground.color)
+                    if let located = store.binary?.locatedPaths, !located.isEmpty {
+                        Text("Found on this Mac (grant access to use)")
+                            .font(.appFont(size: 12, weight: .medium))
+                            .foregroundStyle(palette.mutedForeground.color)
+                        VStack(alignment: .leading, spacing: 2) {
+                            ForEach(located, id: \.self) { path in
+                                Text(path).font(.monoFont(size: 11))
+                                    .foregroundStyle(palette.foreground.color)
+                                    .lineLimit(1)
+                            }
+                        }
+                    }
                     if let checked = store.binary?.checked, !checked.isEmpty {
                         Text("Checked locations")
                             .font(.appFont(size: 12, weight: .medium))
