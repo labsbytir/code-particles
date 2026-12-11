@@ -41,6 +41,8 @@ struct ShellView: View {
             }
         case .settings:
             SettingsView()
+        case .opencode:
+            OpenCodeView(projectPath: appState.project?.path)
         default:
             PlaceholderView(view: appState.selectedView)
         }
