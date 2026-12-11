@@ -9,6 +9,7 @@ import { LintView } from "@/components/lint/lint-view"
 import { SearchView } from "@/components/search/search-view"
 import { GraphView } from "@/components/graph/graph-view"
 import { PreviewPanel } from "./preview-panel"
+import { OpencodeView } from "@/components/opencode/opencode-view"
 
 export function ContentArea() {
   const activeView = useWikiStore((s) => s.activeView)
@@ -63,6 +64,8 @@ function ActiveContent({
       return <SearchView />
     case "graph":
       return <GraphView />
+    case "opencode":
+      return <OpencodeView />
     default:
       return <PreviewPanel />
   }
