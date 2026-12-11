@@ -56,7 +56,7 @@ export function AboutSection() {
     useUpdateStore.getState().setChecking(true)
     const result = await checkForUpdates({
       currentVersion: __APP_VERSION__,
-      repo: "nashsu/llm_wiki",
+      repo: "labsbytir/code-particles",
     })
     const now = Date.now()
     useUpdateStore.getState().setResult(result, now)
@@ -206,7 +206,7 @@ export function AboutSection() {
       </div>
 
       <div className="rounded-md border p-4 text-sm">
-        <div className="font-medium">LLM Wiki</div>
+        <div className="font-medium">Code Particles</div>
         <p className="mt-1 text-xs text-muted-foreground">
           {t("settings.sections.about.appDescription")}
           {" "}
@@ -220,16 +220,19 @@ export function AboutSection() {
            */}
           <a
             className="cursor-pointer underline underline-offset-2 hover:text-primary"
-            href="https://github.com/nashsu/llm_wiki"
+            href="https://github.com/labsbytir/code-particles"
             onClick={(e) => {
               e.preventDefault()
-              void openUrl("https://github.com/nashsu/llm_wiki").catch((err) => {
+              void openUrl("https://github.com/labsbytir/code-particles").catch((err) => {
                 console.error("[about] openUrl failed:", err)
               })
             }}
           >
-            github.com/nashsu/llm_wiki
+            github.com/labsbytir/code-particles
           </a>
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Forked from github.com/nashsu/llm_wiki under GPL-3.0.
         </p>
       </div>
     </div>

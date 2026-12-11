@@ -203,8 +203,8 @@ export class LlmWikiApiClient {
   private readonly fetchImpl: typeof fetch
 
   constructor(options: LlmWikiApiClientOptions = {}) {
-    this.baseUrl = normalizeBaseUrl(options.baseUrl ?? process.env.LLM_WIKI_API_BASE_URL)
-    this.token = options.token ?? process.env.LLM_WIKI_API_TOKEN
+    this.baseUrl = normalizeBaseUrl(options.baseUrl ?? process.env.CODE_PARTICLES_API_BASE_URL ?? process.env.LLM_WIKI_API_BASE_URL)
+    this.token = options.token ?? process.env.CODE_PARTICLES_API_TOKEN ?? process.env.LLM_WIKI_API_TOKEN
     this.fetchImpl = options.fetchImpl ?? fetch
   }
 
@@ -399,20 +399,20 @@ export class LlmWikiApiClient {
         body: options.body === undefined ? undefined : JSON.stringify(options.body),
       })
     } catch (err) {
-      throw new Error(`LLM Wiki API request failed. Is the desktop app running? ${err instanceof Error ? err.message : String(err)}`)
+      throw new Error(`Code Particles API request failed. Is the desktop app running? ${err instanceof Error ? err.message : String(err)}`)
     }
 
     const text = await response.text()
     let json: Record<string, unknown>
     try {
-      json = text ? requireObject(JSON.parse(text), "LLM Wiki API response") : {}
+      json = text ? requireObject(JSON.parse(text), "Code Particles API response") : {}
     } catch (err) {
-      throw new Error(`LLM Wiki API returned non-JSON response (${response.status}): ${text.slice(0, 300)}${err instanceof Error ? ` (${err.message})` : ""}`)
+      throw new Error(`Code Particles API returned non-JSON response (${response.status}): ${text.slice(0, 300)}${err instanceof Error ? ` (${err.message})` : ""}`)
     }
 
     if (!response.ok || json.ok === false) {
       const message = typeof json.error === "string" ? json.error : response.statusText
-      throw new Error(`LLM Wiki API ${response.status}: ${message}`)
+      throw new Error(`Code Particles API ${response.status}: ${message}`)
     }
     return json
   }

@@ -28,7 +28,7 @@ const client = new LlmWikiApiClient()
 const projectBinding = new McpProjectBinding()
 
 const server = new Server(
-  { name: "llm-wiki", version: VERSION },
+  { name: "code-particles", version: VERSION },
   { capabilities: { tools: {} } },
 )
 
@@ -589,7 +589,7 @@ function formatGraph(graph: { nodes: ApiGraphNode[]; edges: Array<{ source: stri
 async function main(): Promise<void> {
   const transport = new StdioServerTransport()
   await server.connect(transport)
-  console.error(`LLM Wiki MCP server v${VERSION} connected to ${process.env.LLM_WIKI_API_BASE_URL ?? "http://127.0.0.1:19828"}`)
+  console.error(`Code Particles MCP server v${VERSION} connected to ${process.env.CODE_PARTICLES_API_BASE_URL ?? process.env.LLM_WIKI_API_BASE_URL ?? "http://127.0.0.1:19828"}`)
 }
 
 main().catch((err) => {

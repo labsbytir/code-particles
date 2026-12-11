@@ -1,22 +1,22 @@
-# LLM Wiki MCP Server
+# Code Particles MCP Server
 
-This package exposes the running LLM Wiki desktop app as a Model Context Protocol server.
+This package exposes the running Code Particles desktop app as a Model Context Protocol server.
 
 It does **not** scan project folders directly and does **not** copy the app's search or graph logic. Every tool calls the local desktop API at `http://127.0.0.1:19828/api/v1`, so MCP clients use the same project registry, file permissions, search backend, graph backend, and Source Watch rules as the app.
 
 ## Requirements
 
 - Node.js 20+
-- LLM Wiki desktop app running
+- Code Particles desktop app running
 - Settings → API + MCP → "Enable local HTTP API"
 - Settings → API + MCP → "Enable MCP access"
 - Either:
   - Settings → API + MCP → "Allow access without a token", or
-  - `LLM_WIKI_API_TOKEN` set to the configured API token
+  - `CODE_PARTICLES_API_TOKEN` set to the configured API token
 
 Optional:
 
-- `LLM_WIKI_API_BASE_URL` to override the default API base URL.
+- `CODE_PARTICLES_API_BASE_URL` to override the default API base URL (legacy `LLM_WIKI_API_BASE_URL` and `LLM_WIKI_API_TOKEN` names are also accepted).
 
 ## Build
 
@@ -29,7 +29,7 @@ npm run build
 ## Run
 
 ```bash
-LLM_WIKI_API_TOKEN=your-token node dist/src/index.js
+CODE_PARTICLES_API_TOKEN=your-token node dist/src/index.js
 ```
 
 Example MCP client config:
@@ -41,14 +41,14 @@ Example MCP client config:
       "command": "node",
       "args": ["/absolute/path/to/llm_wiki/mcp-server/dist/src/index.js"],
       "env": {
-        "LLM_WIKI_API_TOKEN": "your-token"
+        "CODE_PARTICLES_API_TOKEN": "your-token"
       }
     }
   }
 }
 ```
 
-When API unauthenticated mode is enabled, omit `LLM_WIKI_API_TOKEN`. If MCP access is disabled in Settings, `llm_wiki_status` still works for diagnosis but other tools return an explicit disabled error.
+When API unauthenticated mode is enabled, omit `CODE_PARTICLES_API_TOKEN`. If MCP access is disabled in Settings, `llm_wiki_status` still works for diagnosis but other tools return an explicit disabled error.
 
 ## Tools
 

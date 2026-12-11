@@ -322,7 +322,7 @@ pub fn start_clip_server(app: AppHandle) {
 }
 
 fn cors_headers(origin: Option<&str>) -> Vec<Header> {
-    local_cors_headers(origin, "Content-Type, Authorization, X-LLM-Wiki-Token")
+    local_cors_headers(origin, "Content-Type, Authorization, X-Code-Particles-Token, X-LLM-Wiki-Token")
 }
 
 fn request_is_loopback(request: &tiny_http::Request) -> bool {

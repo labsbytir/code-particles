@@ -546,7 +546,7 @@ fn respond_json(request: tiny_http::Request, status: u16, body: Value, origin: O
 }
 
 fn cors_headers(origin: Option<&str>) -> Vec<Header> {
-    local_cors_headers(origin, "Content-Type, Authorization, X-LLM-Wiki-Token")
+    local_cors_headers(origin, "Content-Type, Authorization, X-Code-Particles-Token, X-LLM-Wiki-Token")
 }
 
 fn split_url(url: &str) -> (String, &str) {
@@ -607,7 +607,7 @@ pub(crate) fn is_token_authorized(
         return true;
     }
     headers.iter().any(|(key, value)| {
-        if key == "x-llm-wiki-token" {
+        if key == "x-code-particles-token" || key == "x-llm-wiki-token" {
             return constant_time_eq(value.as_bytes(), token.as_bytes());
         }
         if key == "authorization" {
@@ -621,7 +621,7 @@ pub(crate) fn is_token_authorized(
 }
 
 fn api_token(app: &AppHandle) -> Option<String> {
-    if let Ok(token) = std::env::var("LLM_WIKI_API_TOKEN") {
+    if let Ok(token) = std::env::var("CODE_PARTICLES_API_TOKEN").or_else(|_| std::env::var("LLM_WIKI_API_TOKEN")) {
         let trimmed = token.trim();
         if !trimmed.is_empty() {
             return Some(trimmed.to_string());
@@ -637,7 +637,7 @@ fn api_token(app: &AppHandle) -> Option<String> {
 }
 
 fn api_token_source(app: &AppHandle) -> &'static str {
-    if let Ok(token) = std::env::var("LLM_WIKI_API_TOKEN") {
+    if let Ok(token) = std::env::var("CODE_PARTICLES_API_TOKEN").or_else(|_| std::env::var("LLM_WIKI_API_TOKEN")) {
         if !token.trim().is_empty() {
             return "env";
         }

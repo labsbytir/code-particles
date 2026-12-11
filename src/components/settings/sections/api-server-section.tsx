@@ -130,7 +130,7 @@ export function ApiServerSection({ draft, setDraft }: Props) {
 
   const sampleChatCurl = useMemo(() => {
     const tokenForExample = health?.tokenSource === "env"
-      ? "$LLM_WIKI_API_TOKEN"
+      ? "$CODE_PARTICLES_API_TOKEN"
       : draft.apiToken || "<your-token>"
     return `curl -N -X POST \\
   -H "Authorization: Bearer ${tokenForExample}" \\
@@ -143,16 +143,16 @@ export function ApiServerSection({ draft, setDraft }: Props) {
   const sampleMcpConfig = useMemo(() => {
     if (!mcpEntryPath) return ""
     const env = health?.tokenSource === "env"
-      ? { LLM_WIKI_API_TOKEN: "<same value as the LLM Wiki process environment>" }
+      ? { CODE_PARTICLES_API_TOKEN: "<same value as the Code Particles process environment>" }
       : draft.apiToken
-        ? { LLM_WIKI_API_TOKEN: draft.apiToken }
+        ? { CODE_PARTICLES_API_TOKEN: draft.apiToken }
         : draft.apiAllowUnauthenticated
           ? {}
-          : { LLM_WIKI_API_TOKEN: "<your-token>" }
+          : { CODE_PARTICLES_API_TOKEN: "<your-token>" }
     return JSON.stringify(
       {
         mcpServers: {
-          "llm-wiki": {
+          "code-particles": {
             command: "node",
             args: [mcpEntryPath],
             ...(Object.keys(env).length > 0 ? { env } : {}),
@@ -266,7 +266,7 @@ export function ApiServerSection({ draft, setDraft }: Props) {
         <p className="mt-1 text-sm text-muted-foreground">
           {t("settings.sections.apiServer.description", {
             defaultValue:
-              "Expose LLM Wiki to your own tools through the local HTTP API, and optionally through the bundled MCP server for agent clients.",
+              "Expose Code Particles to your own tools through the local HTTP API, and optionally through the bundled MCP server for agent clients.",
           })}
         </p>
       </div>
@@ -377,7 +377,7 @@ export function ApiServerSection({ draft, setDraft }: Props) {
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             {t("settings.sections.apiServer.tokenHint", {
               defaultValue:
-                "Send as `Authorization: Bearer <token>` or `X-LLM-Wiki-Token: <token>`. Read-oriented endpoints may omit it when unauthenticated access is enabled, but Agent chat and cancellation always require it. The environment variable LLM_WIKI_API_TOKEN overrides this field if set.",
+                "Send as `Authorization: Bearer <token>` or `X-Code-Particles-Token: <token>`. Read-oriented endpoints may omit it when unauthenticated access is enabled, but Agent chat and cancellation always require it. The environment variable CODE_PARTICLES_API_TOKEN overrides this field if set.",
             })}
           </p>
         </div>
@@ -456,7 +456,7 @@ export function ApiServerSection({ draft, setDraft }: Props) {
           {health?.tokenSource === "env" && (
             <span className="text-xs text-amber-700 dark:text-amber-400">
               {t("settings.sections.apiServer.envTokenActive", {
-                defaultValue: "LLM_WIKI_API_TOKEN is active and overrides this field",
+                defaultValue: "CODE_PARTICLES_API_TOKEN is active and overrides this field",
               })}
             </span>
           )}
@@ -656,7 +656,7 @@ export function ApiServerSection({ draft, setDraft }: Props) {
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             {t("settings.sections.apiServer.mcpUsageHint", {
               defaultValue:
-                "Build once with `npm run mcp:build`, then configure your MCP client to run the server below. Use LLM_WIKI_API_TOKEN unless unauthenticated access is enabled.",
+                "Build once with `npm run mcp:build`, then configure your MCP client to run the server below. Use CODE_PARTICLES_API_TOKEN unless unauthenticated access is enabled.",
             })}
           </p>
           {mcpPathError && (
@@ -672,7 +672,7 @@ export function ApiServerSection({ draft, setDraft }: Props) {
               : !mcpEntryPath
                 ? t("settings.sections.apiServer.mcpPathUnavailable", {
                     defaultValue:
-                      "MCP server entry was not found. Run `npm run mcp:build` from the LLM Wiki repository, then reopen Settings.",
+                      "MCP server entry was not found. Run `npm run mcp:build` from the Code Particles repository, then reopen Settings.",
                   })
               : sampleMcpConfig}
           </pre>

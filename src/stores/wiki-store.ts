@@ -45,7 +45,7 @@ interface LlmConfig {
    */
   ingestReasoning?: ReasoningConfig
   /**
-   * Local CLI providers only. When true, LLM Wiki asks Claude/Codex CLI
+   * Local CLI providers only. When true, Code Particles asks Claude/Codex CLI
    * to ignore user-level rules/config/MCP/tool state where the CLI exposes
    * such controls. Default false preserves existing advanced-user setups.
    */
@@ -228,7 +228,7 @@ interface ScheduledImportConfig {
  *     expose scripts while keeping MCP disabled.
  *   - `token` is the bearer secret. Empty + auth required =
  *     every non-/health request returns 401. The env var
- *     `LLM_WIKI_API_TOKEN` overrides this field at the backend.
+ *     `CODE_PARTICLES_API_TOKEN` overrides this field at the backend.
  */
 interface ApiConfig {
   enabled: boolean
@@ -706,7 +706,7 @@ export const useWikiStore = create<WikiState>((set) => ({
   },
 
   // Default `enabled: true` preserves the pre-toggle behavior: anyone
-  // who already had `LLM_WIKI_API_TOKEN` set or `apiConfig.token`
+  // who already had `CODE_PARTICLES_API_TOKEN` set or `apiConfig.token`
   // hand-edited keeps their working API. New users land in
   // "enabled + no token = 401 on every endpoint" — fail-closed by
   // virtue of the token being empty.
