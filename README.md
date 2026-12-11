@@ -459,7 +459,7 @@ For MCP-compatible clients, Code Particles also includes a local MCP server in `
 
 ### Plug your AI agent in with one command
 
-A ready-made **agent skill** for Code Particles lives in its own repo. Install it into Claude Code / Codex / any skills-compatible runtime:
+A ready-made **agent skill** from the upstream project lives in its own repo and works against Code Particles over the local HTTP API (its MCP tool names predate the Code Particles rename). Install it into Claude Code / Codex / any skills-compatible runtime:
 
 ```bash
 npx skills add https://github.com/nashsu/llm_wiki_skill.git --skill llm-wiki
@@ -468,7 +468,7 @@ npx skills add https://github.com/nashsu/llm_wiki_skill.git --skill llm-wiki
 After install, the agent can answer prompts like "what does my Code Particles say about X", "search my 知识库 for Y", "show the neighborhood of node Z in my wiki graph", and "rescan my wiki sources" by talking to your locally-running app — read-only by default, citing wiki page paths so you can verify in-app.
 
 - **Skill repo**: <https://github.com/nashsu/llm_wiki_skill>
-- **Trigger discipline**: it intentionally does **not** trigger on generic "search my notes" / "check my Obsidian / Notion / Logseq" — only when you explicitly name Code Particles / `my wiki` / `知识库`.
+- **Trigger discipline**: it intentionally does **not** trigger on generic "search my notes" / "check my Obsidian / Notion / Logseq" — the upstream skill triggers on "LLM Wiki" / `my wiki` / `知识库`. A Code Particles-native skill is future work.
 
 ## Project Structure
 

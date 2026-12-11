@@ -1239,8 +1239,11 @@ fn apply_sanitized_shell_env(command: &mut Command, project_path: &str, workspac
             ],
         );
     }
+    command.env("CODE_PARTICLES_PROJECT", project_path);
     command.env("LLM_WIKI_PROJECT", project_path);
+    command.env("CODE_PARTICLES_PROJECT_PATH", project_path);
     command.env("LLM_WIKI_PROJECT_PATH", project_path);
+    command.env("CODE_PARTICLES_AGENT_WORKSPACE", workspace);
     command.env("LLM_WIKI_AGENT_WORKSPACE", workspace);
 }
 

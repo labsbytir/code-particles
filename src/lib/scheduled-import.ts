@@ -78,6 +78,11 @@ const managedPathWarningKeys = new Set<string>()
 
 const DB_PATH = ".code-particles/scheduled-import-db.json"
 const LEGACY_DB_DIR = ".code-particles-imported"
+// Pre-rename names, kept so unmigrated legacy projects are still
+// recognized as app-managed (the Rust backend renames them on open).
+const LEGACY_OLD_DB_DIR = ".llm-wiki-imported"
+const DATA_DIR = ".code-particles"
+const LEGACY_DATA_DIR = ".llm-wiki"
 const SCHEDULED_IMPORT_DIR = "scheduled-import"
 const MAX_SCHEDULED_IMPORT_BYTES = 100 * 1024 * 1024
 const SCHEDULED_IMPORT_CONFIG_EXTENSIONS = new Set(["json", "yaml", "yml", "xml"])
@@ -159,7 +164,8 @@ export function isProjectManagedScheduledImportPath(
     isPathInside(root, projectSubpath(project, "raw")) ||
     isPathInside(root, projectSubpath(project, "raw/sources")) ||
     isPathInside(root, projectSubpath(project, "wiki")) ||
-    isPathInside(root, projectSubpath(project, ".code-particles"))
+    isPathInside(root, projectSubpath(project, ".code-particles")) ||
+    isPathInside(root, projectSubpath(project, ".llm-wiki"))
   )
 }
 
@@ -232,7 +238,12 @@ function safeRelativePath(path: string): string {
 
 export function isScheduledImportInternalPath(path: string): boolean {
   const parts = normalizePath(path).split("/")
-  return parts.includes(LEGACY_DB_DIR) || parts.includes(".code-particles")
+  return (
+    parts.includes(LEGACY_DB_DIR) ||
+    parts.includes(LEGACY_OLD_DB_DIR) ||
+    parts.includes(DATA_DIR) ||
+    parts.includes(LEGACY_DATA_DIR)
+  )
 }
 
 export function shouldSkipScheduledImportFile(

@@ -98,11 +98,15 @@ pub fn latest_file_version(path: &Path) -> Option<(i64, String, String)> {
 fn project_root_for(path: &Path) -> Option<PathBuf> {
     let mut cursor = path.parent();
     while let Some(dir) = cursor {
-        let metadata_dir = dir.join(".code-particles");
-        if fs::symlink_metadata(&metadata_dir)
-            .is_ok_and(|metadata| metadata.is_dir() && !metadata.file_type().is_symlink())
-        {
-            return Some(dir.to_path_buf());
+        // Accept the legacy dir too: history should work before the
+        // data-dir migration runs (rename happens on project open).
+        for metadata_name in [".code-particles", ".llm-wiki"] {
+            let metadata_dir = dir.join(metadata_name);
+            if fs::symlink_metadata(&metadata_dir)
+                .is_ok_and(|metadata| metadata.is_dir() && !metadata.file_type().is_symlink())
+            {
+                return Some(dir.to_path_buf());
+            }
         }
         cursor = dir.parent();
     }
@@ -337,9 +341,11 @@ fn checked_project_root(project_path: &str) -> Result<PathBuf, String> {
     let root = Path::new(project_path)
         .canonicalize()
         .map_err(|e| e.to_string())?;
-    let metadata = fs::symlink_metadata(root.join(".code-particles")).map_err(|e| e.to_string())?;
+    let metadata = fs::symlink_metadata(root.join(".code-particles"))
+        .or_else(|_| fs::symlink_metadata(root.join(".llm-wiki")))
+        .map_err(|_| "History project must contain .code-particles or legacy .llm-wiki".to_string())?;
     if !metadata.is_dir() || metadata.file_type().is_symlink() {
-        return Err("History project must contain .code-particles".to_string());
+        return Err("History project must contain .code-particles or legacy .llm-wiki".to_string());
     }
     Ok(root)
 }
@@ -351,7 +357,10 @@ fn checked_file(project_path: &str, file_path: &str) -> Result<(PathBuf, PathBuf
     let file = Path::new(file_path)
         .canonicalize()
         .map_err(|e| e.to_string())?;
-    if !file.starts_with(&root) || file.starts_with(root.join(".code-particles")) {
+    if !file.starts_with(&root)
+        || file.starts_with(root.join(".code-particles"))
+        || file.starts_with(root.join(".llm-wiki"))
+    {
         return Err("History path must stay inside the project".to_string());
     }
     Ok((root, file))

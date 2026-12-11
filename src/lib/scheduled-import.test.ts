@@ -55,6 +55,7 @@ vi.mock("@/lib/project-store", () => ({
 }))
 
 import {
+  isScheduledImportInternalPath,
   isProjectManagedScheduledImportPath,
   resolveImportPath,
   scheduledImportDestinationForFile,
@@ -726,5 +727,15 @@ describe("scanAndImport stat-cache fast path", () => {
     const written = String(calls[calls.length - 1]?.[1] ?? "")
     expect(written).toContain('"fresh-md5"')
     expect(written).toContain('"mtime": 1111')
+  })
+})
+
+describe("isScheduledImportInternalPath legacy segments", () => {
+  it("recognizes pre-rename .llm-wiki and .llm-wiki-imported segments", () => {
+    expect(isScheduledImportInternalPath("/proj/.llm-wiki/chats/a.json")).toBe(true)
+    expect(isScheduledImportInternalPath("/proj/.llm-wiki-imported/db.json")).toBe(true)
+    expect(isScheduledImportInternalPath("/proj/.code-particles/chats/a.json")).toBe(true)
+    expect(isScheduledImportInternalPath("/proj/.code-particles-imported/db.json")).toBe(true)
+    expect(isScheduledImportInternalPath("/proj/raw/sources/a.md")).toBe(false)
   })
 })

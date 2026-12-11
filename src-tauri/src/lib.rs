@@ -434,17 +434,45 @@ fn load_agent_runtime_config(app: &tauri::AppHandle) -> AgentRuntimeConfig {
 }
 
 fn read_project_id(path: &str) -> Option<String> {
-    let raw = std::fs::read_to_string(
-        std::path::Path::new(path)
-            .join(".code-particles")
-            .join("project.json"),
-    )
-    .ok()?;
-    serde_json::from_str::<Value>(&raw)
-        .ok()?
-        .get("id")
-        .and_then(Value::as_str)
-        .map(ToOwned::to_owned)
+    // Legacy `.llm-wiki/project.json` fallback for projects the data-dir
+    // migration has not renamed yet (both-dirs-exist, MCP-before-open).
+    for rel in [".code-particles/project.json", ".llm-wiki/project.json"] {
+        if let Ok(raw) = std::fs::read_to_string(std::path::Path::new(path).join(rel)) {
+            if let Ok(parsed) = serde_json::from_str::<Value>(&raw) {
+                if let Some(id) = parsed.get("id").and_then(Value::as_str) {
+                    return Some(id.to_owned());
+                }
+            }
+        }
+    }
+    None
+}
+
+/// First-run migration from the pre-rename bundle id: the new identifier
+/// gets a fresh `app_data_dir`, which would strand the project registry,
+/// recents, settings, and stored API token in the legacy dir. Copies the
+/// legacy `app-state.json` over only when the new location has none yet.
+fn copy_legacy_app_state(new_path: &std::path::Path, legacy_path: &std::path::Path) -> bool {
+    if new_path.exists() || !legacy_path.exists() {
+        return false;
+    }
+    if let Some(parent) = new_path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    std::fs::copy(legacy_path, new_path).is_ok()
+}
+
+fn migrate_legacy_app_state(app: &tauri::AppHandle) {
+    let Ok(dir) = app.path().app_data_dir() else {
+        return;
+    };
+    let Some(parent) = dir.parent() else {
+        return;
+    };
+    let _ = copy_legacy_app_state(
+        &dir.join("app-state.json"),
+        &parent.join("com.llmwiki.app").join("app-state.json"),
+    );
 }
 
 fn project_name_from_path(path: &str) -> String {
@@ -566,6 +594,7 @@ pub fn run() {
         // from Rust, never the webview.
         .plugin(tauri_plugin_http::init())
         .setup(|app| {
+            migrate_legacy_app_state(app);
             // Let the PDF extractor find the bundled pdfium dynamic
             // library via Tauri's platform-correct resource path.
             if let Ok(dir) = app.path().resource_dir() {
@@ -790,3 +819,55 @@ fn apply_linux_webkit_compat_env() {
 
 #[cfg(not(target_os = "linux"))]
 fn apply_linux_webkit_compat_env() {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    fn state_paths(tag: &str) -> (PathBuf, PathBuf) {
+        let dir = std::env::temp_dir()
+            .join(format!("codeparticles-appstate-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        (
+            dir.join("com.labsbytir.codeparticles/app-state.json"),
+            dir.join("com.llmwiki.app/app-state.json"),
+        )
+    }
+
+    #[test]
+    fn copies_legacy_state_when_new_missing() {
+        let (new_path, legacy_path) = state_paths("copy");
+        std::fs::create_dir_all(legacy_path.parent().unwrap()).unwrap();
+        std::fs::write(&legacy_path, "{}").unwrap();
+
+        assert!(copy_legacy_app_state(&new_path, &legacy_path));
+        assert!(new_path.exists());
+
+        let _ = std::fs::remove_dir_all(new_path.parent().unwrap().parent().unwrap());
+    }
+
+    #[test]
+    fn does_not_overwrite_existing_new_state() {
+        let (new_path, legacy_path) = state_paths("keep");
+        std::fs::create_dir_all(new_path.parent().unwrap()).unwrap();
+        std::fs::write(&new_path, "{\"new\":true}").unwrap();
+        std::fs::create_dir_all(legacy_path.parent().unwrap()).unwrap();
+        std::fs::write(&legacy_path, "{}").unwrap();
+
+        assert!(!copy_legacy_app_state(&new_path, &legacy_path));
+        assert_eq!(std::fs::read_to_string(&new_path).unwrap(), "{\"new\":true}");
+
+        let _ = std::fs::remove_dir_all(new_path.parent().unwrap().parent().unwrap());
+    }
+
+    #[test]
+    fn no_copy_without_legacy_state() {
+        let (new_path, legacy_path) = state_paths("missing");
+
+        assert!(!copy_legacy_app_state(&new_path, &legacy_path));
+        assert!(!new_path.exists());
+
+        let _ = std::fs::remove_dir_all(new_path.parent().unwrap().parent().unwrap());
+    }
+}

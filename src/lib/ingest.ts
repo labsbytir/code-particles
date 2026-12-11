@@ -1829,6 +1829,7 @@ function isValidSourceReference(source: string, activeSourceIdentity: string): b
   if (sourceReferenceIdentity(normalized).toLowerCase() === identityKey) return true
   if (["wiki/index.md", "wiki/overview.md", "wiki/log.md"].includes(key)) return false
   if (key === ".code-particles" || key.startsWith(".code-particles/")) return false
+  if (key === ".llm-wiki" || key.startsWith(".llm-wiki/")) return false
   return true
 }
 

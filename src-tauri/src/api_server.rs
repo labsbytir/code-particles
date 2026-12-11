@@ -875,12 +875,18 @@ fn project_path_matches(stored_path: &str, candidate: &str) -> bool {
 }
 
 fn read_project_id(path: &str) -> Option<String> {
-    let raw = fs::read_to_string(Path::new(path).join(".code-particles/project.json")).ok()?;
-    let parsed: Value = serde_json::from_str(&raw).ok()?;
-    parsed
-        .get("id")
-        .and_then(Value::as_str)
-        .map(ToOwned::to_owned)
+    // Legacy `.llm-wiki/project.json` fallback for projects the data-dir
+    // migration has not renamed yet (both-dirs-exist, MCP-before-open).
+    for rel in [".code-particles/project.json", ".llm-wiki/project.json"] {
+        if let Ok(raw) = fs::read_to_string(Path::new(path).join(rel)) {
+            if let Ok(parsed) = serde_json::from_str::<Value>(&raw) {
+                if let Some(id) = parsed.get("id").and_then(Value::as_str) {
+                    return Some(id.to_owned());
+                }
+            }
+        }
+    }
+    None
 }
 
 fn project_name_from_path(path: &str) -> String {
@@ -2972,6 +2978,21 @@ mod tests {
         let root_str = root.to_string_lossy();
         assert!(safe_join(&root_str, "../secret.md").is_err());
         assert!(safe_join(&root_str, "wiki/../../secret.md").is_err());
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn read_project_id_falls_back_to_legacy_dir() {
+        let root = test_project_dir();
+        let root_str = root.to_string_lossy().to_string();
+        fs::create_dir_all(root.join(".llm-wiki")).unwrap();
+        fs::write(root.join(".llm-wiki/project.json"), r#"{"id":"legacy-id"}"#).unwrap();
+        assert_eq!(read_project_id(&root_str).as_deref(), Some("legacy-id"));
+
+        fs::create_dir_all(root.join(".code-particles")).unwrap();
+        fs::write(root.join(".code-particles/project.json"), r#"{"id":"new-id"}"#).unwrap();
+        assert_eq!(read_project_id(&root_str).as_deref(), Some("new-id"));
+
         let _ = fs::remove_dir_all(root);
     }
 

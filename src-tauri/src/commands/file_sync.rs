@@ -1139,6 +1139,8 @@ fn should_watch_rel(rel: &str, rules: &SourceWatchRules) -> bool {
     let lower = rel.to_lowercase();
     if lower.contains("/.code-particles/")
         || lower.starts_with(".code-particles/")
+        || lower.contains("/.llm-wiki/")
+        || lower.starts_with(".llm-wiki/")
         // App-managed generated media is intentionally ignored here. The
         // source markdown references drive graph/index refresh; media bytes
         // themselves are not analyzed by the wiki pipeline.

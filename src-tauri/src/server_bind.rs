@@ -5,7 +5,8 @@ use tauri::{AppHandle, Manager};
 
 const DEFAULT_BIND_HOST: &str = "127.0.0.1";
 const PUBLIC_BIND_HOST: &str = "0.0.0.0";
-const BIND_HOST_ENV: &str = "LLM_WIKI_BIND_HOST";
+const BIND_HOST_ENV: &str = "CODE_PARTICLES_BIND_HOST";
+const LEGACY_BIND_HOST_ENV: &str = "LLM_WIKI_BIND_HOST";
 
 pub fn configured_bind_host(app: &AppHandle) -> String {
     configured_env_bind_host()
@@ -17,6 +18,11 @@ fn configured_env_bind_host() -> Option<String> {
     std::env::var(BIND_HOST_ENV)
         .ok()
         .and_then(|value| sanitize_bind_host(&value))
+        .or_else(|| {
+            std::env::var(LEGACY_BIND_HOST_ENV)
+                .ok()
+                .and_then(|value| sanitize_bind_host(&value))
+        })
 }
 
 fn configured_store_bind_host(app: &AppHandle) -> Option<String> {

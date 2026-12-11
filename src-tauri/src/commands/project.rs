@@ -339,26 +339,43 @@ pub fn open_path_in_project(
     })
 }
 
-/// Rename a legacy `.llm-wiki/` data dir (pre-Code Particles) to
+/// Rename legacy `.llm-wiki/` data dirs (pre-Code Particles) to
 /// `.code-particles/` so chats, settings, and the project UUID survive
-/// the rename. No-op when the new dir exists or no legacy dir is present.
-/// Best-effort: a failed rename leaves the legacy dir in place (the TS
-/// identity reader falls back to the legacy path).
-fn migrate_data_dir(root: &Path) {
+/// the rename. No-op per dir when the new dir exists or no legacy dir is
+/// present. A failed rename is an error: silently leaving data behind
+/// would strand it where no reader looks anymore. Also patches the
+/// Obsidian ignore filter whenever the new data dir is present (covers
+/// projects where both dirs exist).
+fn migrate_data_dir(root: &Path) -> Result<(), String> {
+    rename_legacy_dir(root, ".llm-wiki", ".code-particles")?;
+    rename_legacy_dir(root, ".llm-wiki-imported", ".code-particles-imported")?;
+
     let new_dir = root.join(".code-particles");
-    let legacy_dir = root.join(".llm-wiki");
-    if new_dir.exists() || !legacy_dir.is_dir() {
-        return;
-    }
-    if fs::rename(&legacy_dir, &new_dir).is_err() {
-        return;
-    }
-    let app_json = root.join(".obsidian").join("app.json");
-    if let Ok(contents) = fs::read_to_string(&app_json) {
-        if contents.contains(".llm-wiki") {
-            let _ = fs::write(&app_json, contents.replace(".llm-wiki", ".code-particles"));
+    if new_dir.exists() {
+        let app_json = root.join(".obsidian").join("app.json");
+        if let Ok(contents) = fs::read_to_string(&app_json) {
+            if contents.contains(".llm-wiki") {
+                let _ = fs::write(&app_json, contents.replace(".llm-wiki", ".code-particles"));
+            }
         }
     }
+    Ok(())
+}
+
+fn rename_legacy_dir(root: &Path, legacy: &str, new: &str) -> Result<(), String> {
+    let new_dir = root.join(new);
+    let legacy_dir = root.join(legacy);
+    if new_dir.exists() || !legacy_dir.is_dir() {
+        return Ok(());
+    }
+    fs::rename(&legacy_dir, &new_dir).map_err(|e| {
+        format!(
+            "Failed to rename legacy dir '{}' to '{}': {}. Close applications using this project folder (e.g. Obsidian), then reopen the project.",
+            legacy_dir.display(),
+            new_dir.display(),
+            e
+        )
+    })
 }
 
 fn validate_wiki_project_root(root: &Path) -> Result<(), String> {
@@ -382,7 +399,7 @@ fn validate_wiki_project_root(root: &Path) -> Result<(), String> {
         ));
     }
 
-    migrate_data_dir(root);
+    migrate_data_dir(root)?;
 
     Ok(())
 }
@@ -423,6 +440,7 @@ mod tests {
         let root = fresh_root("rename");
         fs::create_dir_all(root.join(".llm-wiki")).expect("legacy dir");
         fs::write(root.join(".llm-wiki/project.json"), "{}").expect("legacy identity");
+        fs::create_dir_all(root.join(".llm-wiki-imported")).expect("legacy imported dir");
         fs::create_dir_all(root.join(".obsidian")).expect("obsidian dir");
         fs::write(
             root.join(".obsidian/app.json"),
@@ -430,10 +448,12 @@ mod tests {
         )
         .expect("obsidian config");
 
-        migrate_data_dir(&root);
+        migrate_data_dir(&root).expect("migration succeeds");
 
         assert!(root.join(".code-particles/project.json").exists());
         assert!(!root.join(".llm-wiki").exists());
+        assert!(root.join(".code-particles-imported").is_dir());
+        assert!(!root.join(".llm-wiki-imported").exists());
         let app_json = fs::read_to_string(root.join(".obsidian/app.json")).expect("read config");
         assert!(app_json.contains(".code-particles"), "filter patched: {app_json}");
         assert!(!app_json.contains(".llm-wiki"), "no legacy filter left: {app_json}");
@@ -447,14 +467,22 @@ mod tests {
         fs::write(root.join(".code-particles/marker.txt"), "new").expect("new marker");
         fs::create_dir_all(root.join(".llm-wiki")).expect("legacy dir");
         fs::write(root.join(".llm-wiki/marker.txt"), "legacy").expect("legacy marker");
+        fs::create_dir_all(root.join(".obsidian")).expect("obsidian dir");
+        fs::write(
+            root.join(".obsidian/app.json"),
+            r#"{"userIgnoreFilters":[".llm-wiki"]}"#,
+        )
+        .expect("obsidian config");
 
-        migrate_data_dir(&root);
+        migrate_data_dir(&root).expect("migration succeeds");
 
         assert_eq!(
             fs::read_to_string(root.join(".code-particles/marker.txt")).expect("read new"),
             "new"
         );
         assert!(root.join(".llm-wiki/marker.txt").exists());
+        let app_json = fs::read_to_string(root.join(".obsidian/app.json")).expect("read config");
+        assert!(app_json.contains(".code-particles"), "filter patched even when both dirs exist: {app_json}");
         cleanup(&root);
     }
 
@@ -462,9 +490,26 @@ mod tests {
     fn migrate_is_noop_without_legacy_dir() {
         let root = fresh_root("none");
 
-        migrate_data_dir(&root);
+        migrate_data_dir(&root).expect("migration succeeds");
 
         assert!(!root.join(".code-particles").exists());
+        cleanup(&root);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn migrate_errors_when_rename_fails() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let root = fresh_root("renamefail");
+        fs::create_dir_all(root.join(".llm-wiki")).expect("legacy dir");
+        fs::set_permissions(&root, fs::Permissions::from_mode(0o555)).expect("make root read-only");
+
+        let result = migrate_data_dir(&root);
+
+        fs::set_permissions(&root, fs::Permissions::from_mode(0o755)).expect("restore perms");
+        assert!(result.is_err(), "rename failure must surface, got {result:?}");
+        assert!(root.join(".llm-wiki").is_dir());
         cleanup(&root);
     }
 }
