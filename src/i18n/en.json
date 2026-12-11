@@ -532,6 +532,7 @@
       "scheduledImport": "Scheduled Import",
       "mineru": "MinerU PDF",
       "apiServer": "API + MCP",
+      "opencode": "OpenCode",
       "output": "Output",
       "interface": "Interface",
       "maintenance": "Maintenance",
@@ -936,6 +937,12 @@
         "historyLength": "Conversation History Length",
         "historyHint": "Number of prior messages sent to the AI on each request. More = richer context but more tokens.",
         "historyCurrent": "Currently {{count}} messages (about {{turns}} turns)"
+      },
+      "opencode": {
+        "title": "OpenCode",
+        "description": "Chat models come from the OpenCode CLI installed on this device and its provider configuration.",
+        "binaryPath": "OpenCode binary path",
+        "binaryPathHint": "Leave empty to auto-detect (PATH and standard install locations). Saving re-detects and restarts the managed server."
       },
       "interface": {
         "title": "Interface",

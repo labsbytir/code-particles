@@ -57,6 +57,9 @@ export interface SettingsDraft {
   outputLanguage: string
   maxHistoryMessages: number
 
+  // OpenCode chat — user override for the CLI binary path (empty = auto-detect)
+  opencodeBinaryPath: string
+
   // Network — global outbound HTTP proxy. Persisted to app-state.json
   // and read by the Rust setup hook on app launch (changes apply
   // after restart). See src/lib/proxy-config.ts.

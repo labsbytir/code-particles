@@ -532,6 +532,7 @@
       "scheduledImport": "定时导入",
       "mineru": "MinerU PDF",
       "apiServer": "API + MCP",
+      "opencode": "OpenCode",
       "output": "输出偏好",
       "interface": "界面",
       "maintenance": "维护",
@@ -936,6 +937,12 @@
         "historyLength": "对话历史长度",
         "historyHint": "每次请求发给 AI 的历史消息条数。多 = 上下文更完整但更费 token。",
         "historyCurrent": "当前 {{count}} 条消息（约 {{turns}} 轮对话）"
+      },
+      "opencode": {
+        "title": "OpenCode",
+        "description": "聊天模型来自本设备上安装的 OpenCode CLI 及其提供商配置。",
+        "binaryPath": "OpenCode 二进制路径",
+        "binaryPathHint": "留空则自动检测（PATH 与标准安装位置）。保存后将重新检测并重启托管服务器。"
       },
       "interface": {
         "title": "界面",

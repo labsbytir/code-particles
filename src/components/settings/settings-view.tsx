@@ -25,6 +25,7 @@ import { useWikiStore } from "@/stores/wiki-store"
 import { useChatStore } from "@/stores/chat-store"
 import { useUpdateStore, hasAvailableUpdate } from "@/stores/update-store"
 import { useZoomStore } from "@/stores/zoom-store"
+import { useOpencodeStore } from "@/stores/opencode-store"
 import { clampUserConcurrency } from "@/lib/concurrency-limits"
 import {
   loadSourceWatchAllProjects,
@@ -52,6 +53,7 @@ import { GeneralSection } from "./sections/general-section"
 import { ChangelogSection } from "./sections/changelog-section"
 import { MaintenanceSection } from "./sections/maintenance-section"
 import { AboutSection } from "./sections/about-section"
+import { OpencodeSection } from "./sections/opencode-section"
 
 type CategoryId =
   | "general"
@@ -64,6 +66,7 @@ type CategoryId =
   | "scheduled-import"
   | "mineru"
   | "api-server"
+  | "opencode"
   | "output"
   | "interface"
   | "maintenance"
@@ -90,6 +93,7 @@ const CATEGORIES: Category[] = [
   { id: "scheduled-import", labelKey: "settings.categories.scheduledImport", icon: Clock },
   { id: "mineru", labelKey: "settings.categories.mineru", icon: FileText },
   { id: "api-server", labelKey: "settings.categories.apiServer", icon: Server },
+  { id: "opencode", labelKey: "settings.categories.opencode", icon: Bot },
   { id: "output", labelKey: "settings.categories.output", icon: Languages },
   { id: "interface", labelKey: "settings.categories.interface", icon: Palette },
   { id: "maintenance", labelKey: "settings.categories.maintenance", icon: Wrench },
@@ -114,6 +118,7 @@ function initialDraft(
   projectPath?: string,
   theme?: AppTheme,
   zoomLevel?: number,
+  opencodeBinaryPath: string = "",
 ): SettingsDraft {
   // Show absolute path: if stored path is empty, show default using project path
   // If stored path is relative (legacy), prepend project path
@@ -162,6 +167,7 @@ function initialDraft(
     multimodalConcurrency: clampUserConcurrency(multimodal.concurrency, 4),
     outputLanguage,
     maxHistoryMessages,
+    opencodeBinaryPath,
     proxyEnabled: proxy.enabled,
     proxyUrl: proxy.url,
     proxyBypassLocal: proxy.bypassLocal,
@@ -485,6 +491,7 @@ export function SettingsView() {
       await saveEmbeddingConfig(newEmbed)
       await saveMultimodalConfig(newMultimodal)
       await saveOutputLanguage(draft.outputLanguage as typeof outputLanguage, project?.id)
+      await useOpencodeStore.getState().setBinaryOverride(draft.opencodeBinaryPath.trim() || null)
       await saveProxyConfig(newProxy)
       await saveSourceWatchConfig(newSourceWatch, project?.id)
       await saveSourceWatchAllProjects(draft.sourceWatchAllProjects)
@@ -682,6 +689,8 @@ export function SettingsView() {
         return <MineruSection draft={draft} setDraft={setDraft} />
       case "api-server":
         return <ApiServerSection draft={draft} setDraft={setDraft} />
+      case "opencode":
+        return <OpencodeSection draft={draft} setDraft={setDraft} />
       case "output":
         return <OutputSection draft={draft} setDraft={setDraft} />
       case "interface":
