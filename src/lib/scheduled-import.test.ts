@@ -152,7 +152,7 @@ describe("scheduled import path handling", () => {
       isProjectManagedScheduledImportPath(projectPath, `${projectPath}/wiki`),
     ).toBe(true)
     expect(
-      isProjectManagedScheduledImportPath(projectPath, `${projectPath}/.llm-wiki`),
+      isProjectManagedScheduledImportPath(projectPath, `${projectPath}/.code-particles`),
     ).toBe(true)
     expect(
       isProjectManagedScheduledImportPath(projectPath, "/Users/me"),
@@ -200,7 +200,7 @@ describe("scheduled import path handling", () => {
 
   it("skips project internals and generated wiki/cache files", () => {
     expect(
-      shouldSkipScheduledImportFile(projectPath, `${projectPath}/.llm-wiki/db.json`),
+      shouldSkipScheduledImportFile(projectPath, `${projectPath}/.code-particles/db.json`),
     ).toBe(true)
     expect(
       shouldSkipScheduledImportFile(projectPath, `${projectPath}/wiki/index.md`),
@@ -336,7 +336,7 @@ describe("scanAndImport failure handling", () => {
     expect(mocks.copyFile).not.toHaveBeenCalled()
     expect(mocks.enqueueSourceIngest).not.toHaveBeenCalled()
     expect(mocks.writeFileAtomic).toHaveBeenCalledWith(
-      "C:/Users/Me/Wiki/.llm-wiki/scheduled-import-db.json",
+      "C:/Users/Me/Wiki/.code-particles/scheduled-import-db.json",
       expect.stringContaining('"c:/users/me/inbox/paper.pdf": "md5-new"'),
     )
   })
@@ -389,7 +389,7 @@ describe("scanAndImport failure handling", () => {
       [{ sourcePath: destination, folderContext: "scheduled-import" }],
     )
     expect(mocks.writeFileAtomic).toHaveBeenCalledWith(
-      "/Users/me/wiki-project/.llm-wiki/scheduled-import-db.json",
+      "/Users/me/wiki-project/.code-particles/scheduled-import-db.json",
       expect.stringContaining('"/Users/me/inbox/paper.pdf": "md5-new"'),
     )
   })
@@ -450,7 +450,7 @@ describe("scanAndImport failure handling", () => {
       logReason: "scheduled import source removed or excluded",
     })
     expect(mocks.writeFileAtomic).toHaveBeenCalledWith(
-      "/Users/me/wiki-project/.llm-wiki/scheduled-import-db.json",
+      "/Users/me/wiki-project/.code-particles/scheduled-import-db.json",
       expect.not.stringContaining("old.pdf"),
     )
   })
@@ -472,7 +472,7 @@ describe("scanAndImport failure handling", () => {
 
     expect(mocks.deleteSourceFile).not.toHaveBeenCalled()
     expect(mocks.writeFileAtomic).toHaveBeenCalledWith(
-      "/Users/me/wiki-project/.llm-wiki/scheduled-import-db.json",
+      "/Users/me/wiki-project/.code-particles/scheduled-import-db.json",
       expect.stringContaining('"/Users/me/inbox/paper.pdf": "old-md5"'),
     )
   })
@@ -681,7 +681,7 @@ describe("scanAndImport stat-cache fast path", () => {
     expect(mocks.copyFile).not.toHaveBeenCalled()
     expect(mocks.enqueueSourceIngest).not.toHaveBeenCalled()
     expect(mocks.writeFileAtomic).toHaveBeenCalledWith(
-      "/Users/me/wiki-project/.llm-wiki/scheduled-import-db.json",
+      "/Users/me/wiki-project/.code-particles/scheduled-import-db.json",
       expect.stringContaining('"stable-md5"'),
     )
   })

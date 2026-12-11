@@ -290,7 +290,7 @@
     "skillsAutoMode": "Auto",
     "slashSkillHint": "Seleziona una skill",
     "removeSkill": "Rimuovi {{name}}",
-    "noSkillsAvailable": "Nessuna skill trovata. Aggiungi dei file SKILL.md in .llm-wiki/skills o nella tua cartella skill utente.",
+    "noSkillsAvailable": "Nessuna skill trovata. Aggiungi dei file SKILL.md in .code-particles/skills o nella tua cartella skill utente.",
     "approveCommand": "Approva il comando",
     "skillSources": {
       "project": "Progetto",
@@ -512,7 +512,7 @@
       "skills": {
         "title": "Skill",
         "description": "Analizza le cartelle skill di progetto e utente, poi scegli quali skill possono essere usate dalla Chat.",
-        "paths": "Cartelle analizzate: .llm-wiki/skills, ~/.claude/skills, ~/.codex/skills, ~/.agents/skills.",
+        "paths": "Cartelle analizzate: .code-particles/skills, ~/.claude/skills, ~/.codex/skills, ~/.agents/skills.",
         "summary": "{{enabled}} attive / {{total}} trovate",
         "enableAll": "Attiva tutte",
         "disableAll": "Disattiva tutte",
@@ -806,7 +806,7 @@
         "description": "Monitora automaticamente una cartella e importa i file nuovi o modificati a intervalli regolari.",
         "enable": "Attiva l'importazione pianificata",
         "directory": "Cartella da monitorare",
-        "directoryHelp": "Scegli una cartella esterna al progetto Code Particles attuale. Le cartelle di progetto come raw, raw/sources, wiki e .llm-wiki vengono saltate perché già gestite dal monitoraggio della cartella fonti.",
+        "directoryHelp": "Scegli una cartella esterna al progetto Code Particles attuale. Le cartelle di progetto come raw, raw/sources, wiki e .code-particles vengono saltate perché già gestite dal monitoraggio della cartella fonti.",
         "managedPathWarning": "Questo percorso è dentro il progetto Code Particles attuale ed è già gestito dal monitoraggio della cartella fonti. Scegli una cartella esterna per evitare scansioni duplicate.",
         "privacyNotice": "I file della cartella selezionata possono essere copiati in questo progetto e inviati all'LLM configurato durante l'elaborazione. I file rimossi non vengono eliminati automaticamente dal progetto.",
         "browse": "Sfoglia",
@@ -925,7 +925,7 @@
         },
         "history": {
           "title": "Cronologia delle versioni dei file",
-          "description": "Gli snapshot di rollback opzionali sono salvati in .llm-wiki/history. I file attuali non vengono conservati qui.",
+          "description": "Gli snapshot di rollback opzionali sono salvati in .code-particles/history. I file attuali non vengono conservati qui.",
           "enabled": "Registra la cronologia versioni",
           "enabledHint": "Disattivata per impostazione predefinita. Disattivarla interrompe i nuovi snapshot senza eliminare quelli esistenti.",
           "retention": "Versioni conservate per file",

@@ -719,7 +719,7 @@ describe("canonicalizeSourcesField", () => {
     const content = [
       "---",
       "title: Entity",
-      'sources: ["wiki/log.md", "wiki/index.md", ".llm-wiki/state.json", "/tmp/secret.md", "../escape.md", "raw/sources/folder/source.md"]',
+      'sources: ["wiki/log.md", "wiki/index.md", ".code-particles/state.json", "/tmp/secret.md", "../escape.md", "raw/sources/folder/source.md"]',
       "---",
       "# Entity",
     ].join("\n")
@@ -728,7 +728,7 @@ describe("canonicalizeSourcesField", () => {
 
     expect(result).toContain('sources: ["folder/source.md"]')
     expect(result).not.toContain("wiki/log.md")
-    expect(result).not.toContain(".llm-wiki")
+    expect(result).not.toContain(".code-particles")
     expect(result).not.toContain("/tmp/secret.md")
     expect(result).not.toContain("../escape.md")
   })

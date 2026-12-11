@@ -20,7 +20,7 @@ const MAX_PAGE_BYTES: u64 = 2 * 1024 * 1024;
 const MAX_PAGE_CHUNKS: usize = 512;
 const EMBEDDING_BATCH_SIZE: usize = 64;
 const PROVIDER_PHASE_TIMEOUT: Duration = Duration::from_secs(300);
-const REVISION_DIR: &str = ".llm-wiki/embedding-revisions";
+const REVISION_DIR: &str = ".code-particles/embedding-revisions";
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]

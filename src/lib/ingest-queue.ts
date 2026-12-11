@@ -119,7 +119,7 @@ export function getIngestWorkerLimit(): number {
 // ── Persistence ───────────────────────────────────────────────────────────
 
 function queueFilePath(projectPath: string): string {
-  return `${normalizePath(projectPath)}/.llm-wiki/ingest-queue.json`
+  return `${normalizePath(projectPath)}/.code-particles/ingest-queue.json`
 }
 
 async function saveQueue(projectPath: string): Promise<void> {

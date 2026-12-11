@@ -80,7 +80,7 @@ export async function refreshProjectFileTree(
   if (refreshPathIndex) {
     if (!isStillCurrentProject(currentProjectId, normalizedProjectPath)) return
     // The full project scan hides dot-prefixed entries (`.git`,
-    // `.llm-wiki`, …), which is correct for most of the tree. But
+    // `.code-particles`, …), which is correct for most of the tree. But
     // `raw/sources` may hold user-added dotfolders (`.claude`,
     // `.codex`) whose files back real `sources:` references. Scan
     // that subtree with `includeHidden` and merge it in so those

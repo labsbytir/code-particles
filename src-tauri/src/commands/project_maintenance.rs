@@ -55,9 +55,9 @@ mod tests {
         let target = temp("export-target");
         let archive = temp("archive").with_extension("zip");
         fs::create_dir_all(source.join("wiki")).unwrap();
-        fs::create_dir_all(source.join(".llm-wiki")).unwrap();
+        fs::create_dir_all(source.join(".code-particles")).unwrap();
         fs::write(source.join("wiki/index.md"), "# Index").unwrap();
-        fs::write(source.join(".llm-wiki/ingest-cache.json"), "{}").unwrap();
+        fs::write(source.join(".code-particles/ingest-cache.json"), "{}").unwrap();
         export_project_archive_inner(
             source.to_string_lossy().into_owned(),
             archive.to_string_lossy().into_owned(),
@@ -69,7 +69,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            fs::read_to_string(target.join(".llm-wiki/ingest-cache.json")).unwrap(),
+            fs::read_to_string(target.join(".code-particles/ingest-cache.json")).unwrap(),
             "{}"
         );
         let _ = fs::remove_dir_all(source);

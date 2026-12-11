@@ -875,7 +875,7 @@ fn project_path_matches(stored_path: &str, candidate: &str) -> bool {
 }
 
 fn read_project_id(path: &str) -> Option<String> {
-    let raw = fs::read_to_string(Path::new(path).join(".llm-wiki/project.json")).ok()?;
+    let raw = fs::read_to_string(Path::new(path).join(".code-particles/project.json")).ok()?;
     let parsed: Value = serde_json::from_str(&raw).ok()?;
     parsed
         .get("id")
@@ -1285,7 +1285,7 @@ fn review_id_matches(item: &Value, requested_id: &str) -> bool {
 }
 
 fn load_review_items(project_path: &str, query: &ReviewQuery) -> Result<Vec<Value>, String> {
-    let path = Path::new(project_path).join(".llm-wiki/review.json");
+    let path = Path::new(project_path).join(".code-particles/review.json");
     let raw = match fs::read_to_string(&path) {
         Ok(raw) => raw,
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
@@ -1631,7 +1631,7 @@ fn handle_delete_review(app: &AppHandle, project_id: &str, review_id: &str) -> A
 }
 
 fn delete_review_item(project_path: &str, review_id: &str) -> Result<bool, String> {
-    let path = Path::new(project_path).join(".llm-wiki/review.json");
+    let path = Path::new(project_path).join(".code-particles/review.json");
     let mut parsed = match read_raw_review_array(&path)? {
         Some(parsed) => parsed,
         None => return Ok(false),
@@ -1677,7 +1677,7 @@ fn handle_bulk_resolve_reviews(app: &AppHandle, project_id: &str, body: &str) ->
     }
 }
 
-/// Set one review item's resolved state in `.llm-wiki/review.json`.
+/// Set one review item's resolved state in `.code-particles/review.json`.
 ///
 /// Operates on the RAW parsed array (not `load_review_items`, which
 /// sanitizes — reusing it would strip fields like `internalSecret` and
@@ -1690,7 +1690,7 @@ fn patch_review_item(
     resolved: bool,
     action: Option<&str>,
 ) -> Result<bool, String> {
-    let path = Path::new(project_path).join(".llm-wiki/review.json");
+    let path = Path::new(project_path).join(".code-particles/review.json");
     let mut parsed = match read_raw_review_array(&path)? {
         Some(parsed) => parsed,
         None => return Ok(false),
@@ -1730,7 +1730,7 @@ fn resolve_review_items(
     ids: &[String],
     action: Option<&str>,
 ) -> Result<(Vec<String>, Vec<String>), String> {
-    let path = Path::new(project_path).join(".llm-wiki/review.json");
+    let path = Path::new(project_path).join(".code-particles/review.json");
     let mut parsed = match read_raw_review_array(&path)? {
         Some(parsed) => parsed,
         // No review file → nothing exists, so every id is "not found".
@@ -1792,7 +1792,7 @@ fn apply_resolution(item: &mut Value, resolved: bool, action: Option<&str>) {
     }
 }
 
-/// Read `.llm-wiki/review.json` as a raw JSON value. Returns Ok(None)
+/// Read `.code-particles/review.json` as a raw JSON value. Returns Ok(None)
 /// when the file doesn't exist (callers treat that as "no items").
 fn read_raw_review_array(path: &Path) -> Result<Option<Value>, String> {
     let raw = match fs::read_to_string(path) {
@@ -3220,14 +3220,14 @@ mod tests {
         assert!(is_public_project_rel("Wiki/index.md"));
         assert!(is_public_project_rel("raw/sources/source.md"));
         assert!(is_public_project_rel("Raw/Sources/source.md"));
-        assert!(!is_public_project_rel(".llm-wiki/file-change-queue.json"));
+        assert!(!is_public_project_rel(".code-particles/file-change-queue.json"));
         assert!(!is_public_project_rel("wiki/.draft.md"));
     }
 
     #[test]
     fn review_query_defaults_to_unresolved_items() {
         let root = test_project_dir();
-        let state_dir = root.join(".llm-wiki");
+        let state_dir = root.join(".code-particles");
         fs::create_dir_all(&state_dir).unwrap();
         fs::write(
             state_dir.join("review.json"),
@@ -3309,7 +3309,7 @@ mod tests {
     #[test]
     fn review_query_filters_by_type_status_and_limit() {
         let root = test_project_dir();
-        let state_dir = root.join(".llm-wiki");
+        let state_dir = root.join(".code-particles");
         fs::create_dir_all(&state_dir).unwrap();
         fs::write(
             state_dir.join("review.json"),
@@ -3344,7 +3344,7 @@ mod tests {
     #[test]
     fn review_query_collapses_legacy_duplicate_ids_to_stable_id() {
         let root = test_project_dir();
-        let state_dir = root.join(".llm-wiki");
+        let state_dir = root.join(".code-particles");
         fs::create_dir_all(&state_dir).unwrap();
         fs::write(
             state_dir.join("review.json"),
@@ -3406,7 +3406,7 @@ mod tests {
     #[test]
     fn review_query_filters_status_after_stable_id_merge() {
         let root = test_project_dir();
-        let state_dir = root.join(".llm-wiki");
+        let state_dir = root.join(".code-particles");
         fs::create_dir_all(&state_dir).unwrap();
         fs::write(
             state_dir.join("review.json"),
@@ -3446,13 +3446,13 @@ mod tests {
     }
 
     fn write_reviews(root: &Path, value: Value) {
-        let state_dir = root.join(".llm-wiki");
+        let state_dir = root.join(".code-particles");
         fs::create_dir_all(&state_dir).unwrap();
         fs::write(state_dir.join("review.json"), value.to_string()).unwrap();
     }
 
     fn read_reviews(root: &Path) -> Value {
-        let raw = fs::read_to_string(root.join(".llm-wiki/review.json")).unwrap();
+        let raw = fs::read_to_string(root.join(".code-particles/review.json")).unwrap();
         serde_json::from_str(&raw).unwrap()
     }
 

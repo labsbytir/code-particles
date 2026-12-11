@@ -76,8 +76,8 @@ let scanning = false
 let activeRunId = 0
 const managedPathWarningKeys = new Set<string>()
 
-const DB_PATH = ".llm-wiki/scheduled-import-db.json"
-const LEGACY_DB_DIR = ".llm-wiki-imported"
+const DB_PATH = ".code-particles/scheduled-import-db.json"
+const LEGACY_DB_DIR = ".code-particles-imported"
 const SCHEDULED_IMPORT_DIR = "scheduled-import"
 const MAX_SCHEDULED_IMPORT_BYTES = 100 * 1024 * 1024
 const SCHEDULED_IMPORT_CONFIG_EXTENSIONS = new Set(["json", "yaml", "yml", "xml"])
@@ -159,7 +159,7 @@ export function isProjectManagedScheduledImportPath(
     isPathInside(root, projectSubpath(project, "raw")) ||
     isPathInside(root, projectSubpath(project, "raw/sources")) ||
     isPathInside(root, projectSubpath(project, "wiki")) ||
-    isPathInside(root, projectSubpath(project, ".llm-wiki"))
+    isPathInside(root, projectSubpath(project, ".code-particles"))
   )
 }
 
@@ -232,7 +232,7 @@ function safeRelativePath(path: string): string {
 
 export function isScheduledImportInternalPath(path: string): boolean {
   const parts = normalizePath(path).split("/")
-  return parts.includes(LEGACY_DB_DIR) || parts.includes(".llm-wiki")
+  return parts.includes(LEGACY_DB_DIR) || parts.includes(".code-particles")
 }
 
 export function shouldSkipScheduledImportFile(

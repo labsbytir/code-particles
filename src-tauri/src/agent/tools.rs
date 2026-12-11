@@ -560,7 +560,7 @@ pub fn builtin_tool_specs() -> Vec<ToolSpec> {
         },
         ToolSpec {
             name: "skills.load".to_string(),
-            description: "Load instruction-only project skills from .llm-wiki/skills.".to_string(),
+            description: "Load instruction-only project skills from .code-particles/skills.".to_string(),
             effects: vec![ToolEffect::Read],
             parameters: None,
         },
@@ -779,7 +779,7 @@ fn atomic_replace_file(path: &Path, content: &[u8]) -> Result<(), String> {
         .unwrap_or_default()
         .as_nanos();
     let temp = parent.join(format!(
-        ".{file_name}.llm-wiki-{}-{nonce}.tmp",
+        ".{file_name}.code-particles-{}-{nonce}.tmp",
         std::process::id()
     ));
     let mut file = OpenOptions::new()
@@ -804,7 +804,7 @@ fn atomic_replace_file(path: &Path, content: &[u8]) -> Result<(), String> {
     #[cfg(windows)]
     {
         let backup = parent.join(format!(
-            ".{file_name}.llm-wiki-{}-{nonce}.bak",
+            ".{file_name}.code-particles-{}-{nonce}.bak",
             std::process::id()
         ));
         let had_target = path.exists();
@@ -2947,10 +2947,10 @@ mod tests {
     #[test]
     fn knowledge_context_indexes_tags_links_backlinks_and_latest_version() {
         let root = std::env::temp_dir().join(format!("llm-wiki-context-{}", Uuid::new_v4()));
-        fs::create_dir_all(root.join(".llm-wiki")).unwrap();
+        fs::create_dir_all(root.join(".code-particles")).unwrap();
         fs::create_dir_all(root.join("wiki/entities")).unwrap();
         fs::write(
-            root.join(".llm-wiki/history-settings.json"),
+            root.join(".code-particles/history-settings.json"),
             r#"{"enabled":true,"maxVersionsPerFile":10}"#,
         )
         .unwrap();

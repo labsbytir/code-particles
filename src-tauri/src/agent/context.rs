@@ -431,10 +431,10 @@ mod tests {
             std::env::temp_dir().join(format!("llm-wiki-context-files-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(root.join("wiki")).unwrap();
-        fs::create_dir_all(root.join(".llm-wiki")).unwrap();
+        fs::create_dir_all(root.join(".code-particles")).unwrap();
         fs::write(root.join("wiki/page.md"), "selected evidence").unwrap();
         fs::write(root.join("wiki/figure.png"), [0_u8, 1, 2, 3]).unwrap();
-        fs::write(root.join(".llm-wiki/secret.md"), "hidden secret").unwrap();
+        fs::write(root.join(".code-particles/secret.md"), "hidden secret").unwrap();
 
         let files = load_explicit_context_files(
             root.to_str().unwrap(),
@@ -442,7 +442,7 @@ mod tests {
                 "wiki/page.md".to_string(),
                 "wiki/figure.png".to_string(),
                 "../outside.md".to_string(),
-                ".llm-wiki/secret.md".to_string(),
+                ".code-particles/secret.md".to_string(),
             ],
         )
         .await;
@@ -535,8 +535,8 @@ mod tests {
             name: "article-illustrator".to_string(),
             description: "Create article images".to_string(),
             instructions: "Use the local illustration helper when needed.".to_string(),
-            base_dir: "/tmp/project/.llm-wiki/skills/article-illustrator".to_string(),
-            location: "/tmp/project/.llm-wiki/skills/article-illustrator/SKILL.md".to_string(),
+            base_dir: "/tmp/project/.code-particles/skills/article-illustrator".to_string(),
+            location: "/tmp/project/.code-particles/skills/article-illustrator/SKILL.md".to_string(),
         }];
 
         let auto = build_agent_context(AgentContextInput {
@@ -565,7 +565,7 @@ mod tests {
         assert!(auto.system.contains("<available_skills>"));
         assert!(auto.system.contains("<name>article-illustrator</name>"));
         assert!(auto.system.contains(
-            "<location>/tmp/project/.llm-wiki/skills/article-illustrator/SKILL.md</location>"
+            "<location>/tmp/project/.code-particles/skills/article-illustrator/SKILL.md</location>"
         ));
         assert!(!auto.system.contains("Use the local illustration helper"));
         assert!(explicit.system.contains("Selected skills"));
@@ -573,7 +573,7 @@ mod tests {
         assert!(explicit.system.contains("article-illustrator"));
         assert!(explicit
             .system
-            .contains("location=\"/tmp/project/.llm-wiki/skills/article-illustrator/SKILL.md\""));
+            .contains("location=\"/tmp/project/.code-particles/skills/article-illustrator/SKILL.md\""));
         assert!(explicit
             .system
             .contains("Use the local illustration helper"));

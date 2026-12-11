@@ -237,7 +237,7 @@ The original has a single query interface. We built **full multi-conversation su
 
 - **Independent chat sessions** — create, rename, delete conversations
 - **Conversation sidebar** — quick switching between topics
-- **Per-conversation persistence** — each conversation saved to `.llm-wiki/chats/{id}.json`
+- **Per-conversation persistence** — each conversation saved to `.code-particles/chats/{id}.json`
 - **Configurable history depth** — limit how many messages are sent as context (default: 10)
 - **Cited references panel** — collapsible section on each response showing which wiki pages were used, grouped by type with icons
 - **Reference persistence** — cited pages stored directly in message data, stable across restarts
@@ -490,7 +490,7 @@ my-wiki/
 │   ├── synthesis/          # Cross-source analysis
 │   └── comparisons/        # Side-by-side comparisons
 ├── .obsidian/              # Obsidian vault config (auto-generated)
-└── .llm-wiki/              # App config, chat history, review items
+└── .code-particles/              # App config, chat history, review items
 ```
 
 ## Star History

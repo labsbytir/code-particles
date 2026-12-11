@@ -7,7 +7,7 @@
  * via the registry at run time, so a moved folder doesn't orphan tasks.
  *
  * Storage:
- * - Per-project identity: `{project}/.llm-wiki/project.json`
+ * - Per-project identity: `{project}/.code-particles/project.json`
  *     `{ "id": "<uuid>", "createdAt": <ms> }`
  * - Global registry: Tauri plugin-store `app-state.json` key `projectRegistry`
  *     `{ [id]: { id, path, name, lastOpened } }`
@@ -34,26 +34,40 @@ export interface ProjectRegistryEntry {
 
 export type ProjectRegistry = Record<string, ProjectRegistryEntry>
 
-// ── Per-project identity (reads/creates `.llm-wiki/project.json`) ─────────
+// ── Per-project identity (reads/creates `.code-particles/project.json`) ─────────
 
 function identityPath(projectPath: string): string {
+  return `${normalizePath(projectPath)}/.code-particles/project.json`
+}
+
+// Legacy name from before the Code Particles rename. The Rust backend
+// renames `.llm-wiki/` to `.code-particles/` when a project is opened;
+// this read fallback covers projects reached without that migration.
+function legacyIdentityPath(projectPath: string): string {
   return `${normalizePath(projectPath)}/.llm-wiki/project.json`
 }
 
-/**
- * Return the project's stable UUID. Generates + writes one on first call
- * for a project that doesn't have `.llm-wiki/project.json` yet.
- */
-export async function ensureProjectId(projectPath: string): Promise<string> {
-  const path = identityPath(projectPath)
+async function readIdentityId(path: string): Promise<string | null> {
   try {
-    const raw = await readFile(path)
-    const parsed = JSON.parse(raw) as ProjectIdentity
+    const parsed = JSON.parse(await readFile(path)) as ProjectIdentity
     if (parsed?.id && typeof parsed.id === "string") {
       return parsed.id
     }
   } catch {
-    // missing or corrupt — fall through to create
+    // missing or corrupt
+  }
+  return null
+}
+
+/**
+ * Return the project's stable UUID. Generates + writes one on first call
+ * for a project that doesn't have `.code-particles/project.json` yet.
+ */
+export async function ensureProjectId(projectPath: string): Promise<string> {
+  const path = identityPath(projectPath)
+  const existing = (await readIdentityId(path)) ?? (await readIdentityId(legacyIdentityPath(projectPath)))
+  if (existing) {
+    return existing
   }
   const identity: ProjectIdentity = {
     id: crypto.randomUUID(),

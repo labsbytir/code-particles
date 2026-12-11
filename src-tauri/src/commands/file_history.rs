@@ -56,7 +56,7 @@ impl FileHistorySettings {
 }
 
 fn history_settings_path(root: &Path) -> PathBuf {
-    root.join(".llm-wiki/history-settings.json")
+    root.join(".code-particles/history-settings.json")
 }
 
 fn validate_optional_regular_file(path: &Path, label: &str) -> Result<(), String> {
@@ -98,7 +98,7 @@ pub fn latest_file_version(path: &Path) -> Option<(i64, String, String)> {
 fn project_root_for(path: &Path) -> Option<PathBuf> {
     let mut cursor = path.parent();
     while let Some(dir) = cursor {
-        let metadata_dir = dir.join(".llm-wiki");
+        let metadata_dir = dir.join(".code-particles");
         if fs::symlink_metadata(&metadata_dir)
             .is_ok_and(|metadata| metadata.is_dir() && !metadata.file_type().is_symlink())
         {
@@ -118,11 +118,11 @@ fn history_path(root: &Path, path: &Path) -> PathBuf {
         hash = hash.wrapping_mul(0x100000001b3);
     }
     let key = format!("{hash:016x}");
-    root.join(".llm-wiki/history").join(format!("{key}.json"))
+    root.join(".code-particles/history").join(format!("{key}.json"))
 }
 
 fn history_dir(root: &Path) -> PathBuf {
-    root.join(".llm-wiki/history")
+    root.join(".code-particles/history")
 }
 
 fn checked_history_file(root: &Path, path: &Path) -> Result<PathBuf, String> {
@@ -133,7 +133,7 @@ fn checked_history_file(root: &Path, path: &Path) -> Result<PathBuf, String> {
 
 fn checked_history_dir(root: &Path, create: bool) -> Result<PathBuf, String> {
     let canonical_root = root.canonicalize().map_err(|e| e.to_string())?;
-    let metadata_dir = canonical_root.join(".llm-wiki");
+    let metadata_dir = canonical_root.join(".code-particles");
     let metadata = fs::symlink_metadata(&metadata_dir).map_err(|e| e.to_string())?;
     if !metadata.is_dir() || metadata.file_type().is_symlink() {
         return Err("History metadata directory must be a real project directory".to_string());
@@ -235,7 +235,7 @@ pub fn record_file_version(path: &Path, author: &str, tool: &str) {
     let Some(root) = project_root_for(path) else {
         return;
     };
-    if path.starts_with(root.join(".llm-wiki")) {
+    if path.starts_with(root.join(".code-particles")) {
         return;
     }
     let Ok(_guard) = HISTORY_LOCK.lock() else {
@@ -337,9 +337,9 @@ fn checked_project_root(project_path: &str) -> Result<PathBuf, String> {
     let root = Path::new(project_path)
         .canonicalize()
         .map_err(|e| e.to_string())?;
-    let metadata = fs::symlink_metadata(root.join(".llm-wiki")).map_err(|e| e.to_string())?;
+    let metadata = fs::symlink_metadata(root.join(".code-particles")).map_err(|e| e.to_string())?;
     if !metadata.is_dir() || metadata.file_type().is_symlink() {
-        return Err("History project must contain .llm-wiki".to_string());
+        return Err("History project must contain .code-particles".to_string());
     }
     Ok(root)
 }
@@ -351,7 +351,7 @@ fn checked_file(project_path: &str, file_path: &str) -> Result<(PathBuf, PathBuf
     let file = Path::new(file_path)
         .canonicalize()
         .map_err(|e| e.to_string())?;
-    if !file.starts_with(&root) || file.starts_with(root.join(".llm-wiki")) {
+    if !file.starts_with(&root) || file.starts_with(root.join(".code-particles")) {
         return Err("History path must stay inside the project".to_string());
     }
     Ok((root, file))
@@ -490,7 +490,7 @@ mod tests {
     #[test]
     fn history_is_disabled_by_default() {
         let root = std::env::temp_dir().join(format!("llm-wiki-history-{}", Uuid::new_v4()));
-        fs::create_dir_all(root.join(".llm-wiki")).unwrap();
+        fs::create_dir_all(root.join(".code-particles")).unwrap();
         fs::create_dir_all(root.join("wiki")).unwrap();
         let file = root.join("wiki/page.md");
         fs::write(&file, "current").unwrap();
@@ -504,7 +504,7 @@ mod tests {
     #[tokio::test]
     async fn records_and_restores_append_only_versions() {
         let root = std::env::temp_dir().join(format!("llm-wiki-history-{}", Uuid::new_v4()));
-        fs::create_dir_all(root.join(".llm-wiki")).unwrap();
+        fs::create_dir_all(root.join(".code-particles")).unwrap();
         fs::create_dir_all(root.join("wiki")).unwrap();
         enable_history(&root, 10);
         let file = root.join("wiki/page.md");
@@ -546,7 +546,7 @@ mod tests {
     #[tokio::test]
     async fn reports_and_clears_project_history_without_touching_current_files() {
         let root = std::env::temp_dir().join(format!("llm-wiki-history-{}", Uuid::new_v4()));
-        fs::create_dir_all(root.join(".llm-wiki")).unwrap();
+        fs::create_dir_all(root.join(".code-particles")).unwrap();
         fs::create_dir_all(root.join("wiki")).unwrap();
         enable_history(&root, 10);
         let file = root.join("wiki/page.md");
@@ -581,11 +581,11 @@ mod tests {
         let root = std::env::temp_dir().join(format!("llm-wiki-history-{}", Uuid::new_v4()));
         let outside =
             std::env::temp_dir().join(format!("llm-wiki-history-outside-{}", Uuid::new_v4()));
-        fs::create_dir_all(root.join(".llm-wiki")).unwrap();
+        fs::create_dir_all(root.join(".code-particles")).unwrap();
         fs::create_dir_all(root.join("wiki")).unwrap();
         enable_history(&root, 10);
         fs::create_dir_all(&outside).unwrap();
-        symlink(&outside, root.join(".llm-wiki/history")).unwrap();
+        symlink(&outside, root.join(".code-particles/history")).unwrap();
         let file = root.join("wiki/page.md");
         fs::write(&file, "current").unwrap();
 
@@ -606,7 +606,7 @@ mod tests {
             std::env::temp_dir().join(format!("llm-wiki-history-outside-{}", Uuid::new_v4()));
         fs::create_dir_all(&root).unwrap();
         fs::create_dir_all(&outside).unwrap();
-        symlink(&outside, root.join(".llm-wiki")).unwrap();
+        symlink(&outside, root.join(".code-particles")).unwrap();
 
         let result = set_file_history_settings(
             root.to_string_lossy().into_owned(),
@@ -631,7 +631,7 @@ mod tests {
         let root = std::env::temp_dir().join(format!("llm-wiki-history-{}", Uuid::new_v4()));
         let outside =
             std::env::temp_dir().join(format!("llm-wiki-history-outside-{}", Uuid::new_v4()));
-        fs::create_dir_all(root.join(".llm-wiki/history")).unwrap();
+        fs::create_dir_all(root.join(".code-particles/history")).unwrap();
         fs::create_dir_all(root.join("wiki")).unwrap();
         fs::create_dir_all(&outside).unwrap();
         let outside_settings = outside.join("settings.json");
@@ -678,7 +678,7 @@ mod tests {
     #[tokio::test]
     async fn settings_clamp_and_prune_existing_versions() {
         let root = std::env::temp_dir().join(format!("llm-wiki-history-{}", Uuid::new_v4()));
-        fs::create_dir_all(root.join(".llm-wiki")).unwrap();
+        fs::create_dir_all(root.join(".code-particles")).unwrap();
         fs::create_dir_all(root.join("wiki")).unwrap();
         enable_history(&root, 10);
         let file = root.join("wiki/page.md");
@@ -725,7 +725,7 @@ mod tests {
     #[tokio::test]
     async fn disabled_history_preserves_entries_and_restore_backs_up_current_content() {
         let root = std::env::temp_dir().join(format!("llm-wiki-history-{}", Uuid::new_v4()));
-        fs::create_dir_all(root.join(".llm-wiki")).unwrap();
+        fs::create_dir_all(root.join(".code-particles")).unwrap();
         fs::create_dir_all(root.join("wiki")).unwrap();
         enable_history(&root, 10);
         let file = root.join("wiki/page.md");
@@ -774,7 +774,7 @@ mod tests {
     #[tokio::test]
     async fn restore_refuses_when_current_content_is_too_large_to_back_up() {
         let root = std::env::temp_dir().join(format!("llm-wiki-history-{}", Uuid::new_v4()));
-        fs::create_dir_all(root.join(".llm-wiki")).unwrap();
+        fs::create_dir_all(root.join(".code-particles")).unwrap();
         fs::create_dir_all(root.join("wiki")).unwrap();
         enable_history(&root, 10);
         let file = root.join("wiki/page.md");
@@ -805,7 +805,7 @@ mod tests {
     #[tokio::test]
     async fn settings_clamp_to_thirty_and_recording_honors_custom_limit() {
         let root = std::env::temp_dir().join(format!("llm-wiki-history-{}", Uuid::new_v4()));
-        fs::create_dir_all(root.join(".llm-wiki")).unwrap();
+        fs::create_dir_all(root.join(".code-particles")).unwrap();
         fs::create_dir_all(root.join("wiki")).unwrap();
         let saved = set_file_history_settings(
             root.to_string_lossy().into_owned(),
@@ -847,7 +847,7 @@ mod tests {
     #[tokio::test]
     async fn first_settings_save_prunes_legacy_history_to_default_limit() {
         let root = std::env::temp_dir().join(format!("llm-wiki-history-{}", Uuid::new_v4()));
-        fs::create_dir_all(root.join(".llm-wiki")).unwrap();
+        fs::create_dir_all(root.join(".code-particles")).unwrap();
         fs::create_dir_all(root.join("wiki")).unwrap();
         enable_history(&root, 30);
         let file = root.join("wiki/page.md");

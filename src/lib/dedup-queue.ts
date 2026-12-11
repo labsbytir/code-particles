@@ -53,7 +53,7 @@ let currentAbortController: AbortController | null = null
 // ── Persistence ───────────────────────────────────────────────────────────
 
 function queueFilePath(projectPath: string): string {
-  return `${normalizePath(projectPath)}/.llm-wiki/dedup-queue.json`
+  return `${normalizePath(projectPath)}/.code-particles/dedup-queue.json`
 }
 
 async function saveQueue(projectPath: string): Promise<void> {

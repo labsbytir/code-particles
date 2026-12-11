@@ -246,7 +246,7 @@ function ConversationSidebar({
                         // Delete persisted chat file
                         const proj = useWikiStore.getState().project
                         if (proj) {
-                          deleteFile(`${proj.path}/.llm-wiki/chats/${conv.id}.json`).catch(() => {})
+                          deleteFile(`${proj.path}/.code-particles/chats/${conv.id}.json`).catch(() => {})
                         }
                       }}
                     >

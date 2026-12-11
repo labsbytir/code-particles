@@ -290,7 +290,7 @@
     "skillsAutoMode": "自动",
     "slashSkillHint": "选择 Skill",
     "removeSkill": "移除 {{name}}",
-    "noSkillsAvailable": "未找到 Skill。可在 .llm-wiki/skills 或用户级 skills 目录中添加 SKILL.md。",
+    "noSkillsAvailable": "未找到 Skill。可在 .code-particles/skills 或用户级 skills 目录中添加 SKILL.md。",
     "approveCommand": "批准命令",
     "skillSources": {
       "project": "项目",
@@ -512,7 +512,7 @@
       "skills": {
         "title": "Skills",
         "description": "扫描项目和用户级 Skill 文件夹，并选择哪些 Skill 可以在对话中使用。",
-        "paths": "扫描目录：.llm-wiki/skills、~/.claude/skills、~/.codex/skills、~/.agents/skills。",
+        "paths": "扫描目录：.code-particles/skills、~/.claude/skills、~/.codex/skills、~/.agents/skills。",
         "summary": "已启用 {{enabled}} 个 / 共发现 {{total}} 个",
         "enableAll": "全部启用",
         "disableAll": "全部禁用",
@@ -806,7 +806,7 @@
         "description": "自动监控指定目录，按固定间隔导入新增或修改的文件。",
         "enable": "启用定时导入",
         "directory": "监控目录",
-        "directoryHelp": "请选择当前 Code Particles 项目之外的外部文件夹。raw、raw/sources、wiki、.llm-wiki 等项目内部目录会被跳过，因为资料文件夹监控已经负责这些内容。",
+        "directoryHelp": "请选择当前 Code Particles 项目之外的外部文件夹。raw、raw/sources、wiki、.code-particles 等项目内部目录会被跳过，因为资料文件夹监控已经负责这些内容。",
         "managedPathWarning": "该路径位于当前 Code Particles 项目内部，已经由资料文件夹监控负责。请选择外部文件夹，避免重复扫描。",
         "privacyNotice": "所选目录中的文件可能会被复制到当前项目，并在提取时发送给你配置的 LLM。源目录中删除文件不会自动删除项目内已导入内容。",
         "browse": "浏览",
@@ -925,7 +925,7 @@
         },
         "history": {
           "title": "文件版本历史",
-          "description": "可选的回滚快照保存在 .llm-wiki/history，当前文件不存放在这里。",
+          "description": "可选的回滚快照保存在 .code-particles/history，当前文件不存放在这里。",
           "enabled": "记录文件版本历史",
           "enabledHint": "默认关闭。关闭后仅停止生成新快照，不会删除已有历史。",
           "retention": "每个文件保留版本数",

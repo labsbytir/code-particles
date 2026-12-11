@@ -436,7 +436,7 @@ fn load_agent_runtime_config(app: &tauri::AppHandle) -> AgentRuntimeConfig {
 fn read_project_id(path: &str) -> Option<String> {
     let raw = std::fs::read_to_string(
         std::path::Path::new(path)
-            .join(".llm-wiki")
+            .join(".code-particles")
             .join("project.json"),
     )
     .ok()?;

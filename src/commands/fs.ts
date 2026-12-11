@@ -36,7 +36,7 @@ export async function writeFileAtomic(path: string, contents: string): Promise<v
 
 /**
  * List a directory tree. Dot-prefixed entries (`.claude`, `.env`,
- * `.llm-wiki`, …) are hidden by default; pass `includeHidden: true`
+ * `.code-particles`, …) are hidden by default; pass `includeHidden: true`
  * only for the `raw/sources` content area, where dotfolders are
  * legitimate user-added sources. See `entry_is_visible` in fs.rs.
  */

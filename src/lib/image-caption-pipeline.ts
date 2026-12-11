@@ -23,7 +23,7 @@
  * logo hundreds of times.
  *
  * Cache file lives at
- *   `<project>/.llm-wiki/image-caption-cache.json`
+ *   `<project>/.code-particles/image-caption-cache.json`
  * Legacy language-neutral entries remain keyed by SHA-256. Language-aware
  * entries include the image hash and language in their metadata so changing a
  * project's output language cannot silently reuse a caption in the old one.
@@ -54,7 +54,7 @@ interface CaptionEntry {
 
 type CaptionCache = Record<string, CaptionEntry>
 
-const CACHE_REL_PATH = ".llm-wiki/image-caption-cache.json"
+const CACHE_REL_PATH = ".code-particles/image-caption-cache.json"
 
 /**
  * Compute SHA-256 of a base64 string by decoding to bytes first
@@ -142,9 +142,9 @@ async function readCache(projectPath: string): Promise<CaptionCache> {
 async function writeCache(projectPath: string, cache: CaptionCache): Promise<void> {
   const pp = normalizePath(projectPath)
   const cachePath = `${pp}/${CACHE_REL_PATH}`
-  // `.llm-wiki/` may not exist on a fresh project — create_directory
+  // `.code-particles/` may not exist on a fresh project — create_directory
   // is idempotent and chains parents.
-  await createDirectory(`${pp}/.llm-wiki`)
+  await createDirectory(`${pp}/.code-particles`)
   // Pretty-print at 2 spaces. Cache files end up in user backups
   // and source control sometimes; readability outweighs the small
   // size penalty.
@@ -362,7 +362,7 @@ function sliceContext(
  *   — 2 failed" type info.
  *
  * Returns the rewritten markdown. The caption cache file at
- * `<project>/.llm-wiki/image-caption-cache.json` is updated as a
+ * `<project>/.code-particles/image-caption-cache.json` is updated as a
  * side-effect (atomically at the end, NOT per image — partial
  * writes don't persist if the user cancels mid-batch).
  *

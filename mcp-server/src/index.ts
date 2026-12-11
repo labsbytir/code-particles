@@ -138,7 +138,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
           skills: {
             type: "array",
             items: { type: "string" },
-            description: "Optional project skills to inject from .llm-wiki/skills.",
+            description: "Optional project skills to inject from .code-particles/skills.",
           },
         },
         required: ["message"],

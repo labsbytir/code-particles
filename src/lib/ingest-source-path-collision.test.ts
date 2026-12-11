@@ -282,7 +282,7 @@ describe("autoIngest source summary paths", () => {
     expect(content).not.toContain("Wrong cited-work summary")
     expect(written.filter((p) => p === summaryPath)).toHaveLength(1)
     expect(await fs.readFile(`${tmp.path}/${citationPath}`, "utf8")).toBe(existingCitation)
-    expect(await fs.readFile(`${tmp.path}/.llm-wiki/ingest-warnings.log`, "utf8")).toContain(`Ignored unexpected source summary "${citationPath}"`)
+    expect(await fs.readFile(`${tmp.path}/.code-particles/ingest-warnings.log`, "utf8")).toContain(`Ignored unexpected source summary "${citationPath}"`)
   })
 
   it("preserves the first successful summary when its exact path is emitted twice", async () => {
@@ -296,7 +296,7 @@ describe("autoIngest source summary paths", () => {
     const content = await fs.readFile(`${tmp.path}/${summaryPath}`, "utf8")
     expect(content).toContain("first correct summary")
     expect(content).not.toContain("Later incorrect replacement")
-    expect(await fs.readFile(`${tmp.path}/.llm-wiki/ingest-warnings.log`, "utf8")).toContain("Ignored duplicate source summary")
+    expect(await fs.readFile(`${tmp.path}/.code-particles/ingest-warnings.log`, "utf8")).toContain("Ignored duplicate source summary")
   })
 
   it("prevents schema routing from overwriting an already-written source summary", async () => {
@@ -309,7 +309,7 @@ describe("autoIngest source summary paths", () => {
     await autoIngest(tmp.path, `${tmp.path}/raw/sources/project-a/config.yaml`, useWikiStore.getState().llmConfig)
 
     expect(await fs.readFile(`${tmp.path}/wiki/sources/${slug}.md`, "utf8")).toContain("correct source summary")
-    expect(await fs.readFile(`${tmp.path}/.llm-wiki/ingest-warnings.log`, "utf8")).toContain("Ignored duplicate source summary")
+    expect(await fs.readFile(`${tmp.path}/.code-particles/ingest-warnings.log`, "utf8")).toContain("Ignored duplicate source summary")
   })
 
   it("does not repair an unexpected truncated source summary onto the current source", async () => {
@@ -360,7 +360,7 @@ describe("autoIngest source summary paths", () => {
     expect(written).toEqual([`${tmp.path}/${summaryPath}`])
     expect(await fs.readFile(written[0], "utf8")).toContain("Correct interactive summary")
     await expect(fs.access(`${tmp.path}/wiki/sources/cited-work.md`)).rejects.toThrow()
-    const warnings = await fs.readFile(`${tmp.path}/.llm-wiki/ingest-warnings.log`, "utf8")
+    const warnings = await fs.readFile(`${tmp.path}/.code-particles/ingest-warnings.log`, "utf8")
     expect(warnings).toContain("Ignored unexpected source summary")
     expect(warnings).toContain("Ignored duplicate source summary")
     expect(useChatStore.getState().messages.some((m) => m.role === "system" && m.content.includes("Ingest warnings:"))).toBe(true)
@@ -697,7 +697,7 @@ describe("autoIngest source summary paths", () => {
       autoIngest(tmp.path, longSourcePath, llmConfig, undefined, "project-a"),
     ).rejects.toThrow("Chunk analysis stream failed")
 
-    const progressDir = path.join(tmp.path, ".llm-wiki", "ingest-progress")
+    const progressDir = path.join(tmp.path, ".code-particles", "ingest-progress")
     expect((await fs.readdir(progressDir)).filter((name) => name.endsWith(".json"))).toHaveLength(1)
 
     mockStreamChat.mockClear()
@@ -906,7 +906,7 @@ describe("autoIngest source summary paths", () => {
     emptyGenerationOnce = true
     await expect(autoIngest(tmp.path, sourcePath, useWikiStore.getState().llmConfig))
       .rejects.toThrow("resume returned no complete wiki file")
-    await expect(fs.readdir(`${tmp.path}/.llm-wiki/ingest-generation`))
+    await expect(fs.readdir(`${tmp.path}/.code-particles/ingest-generation`))
       .resolves.toHaveLength(1)
 
     confirmResumeCompleteOnce = true
@@ -919,7 +919,7 @@ describe("autoIngest source summary paths", () => {
     expect(resumedPrompt)
       .toContain("## Resume checkpoint")
     expect(resumedPrompt).toContain("wiki/goals/preserved.md")
-    const checkpointFiles = await fs.readdir(`${tmp.path}/.llm-wiki/ingest-generation`)
+    const checkpointFiles = await fs.readdir(`${tmp.path}/.code-particles/ingest-generation`)
     expect(checkpointFiles).toHaveLength(0)
   })
 

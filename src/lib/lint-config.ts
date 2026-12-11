@@ -25,7 +25,7 @@ export function normalizeLintConfig(config?: Partial<LintConfig> | null): LintCo
 }
 
 function lintConfigPath(projectPath: string): string {
-  return `${normalizePath(projectPath)}/.llm-wiki/lint-config.json`
+  return `${normalizePath(projectPath)}/.code-particles/lint-config.json`
 }
 
 export async function loadLintConfig(projectPath: string): Promise<LintConfig> {

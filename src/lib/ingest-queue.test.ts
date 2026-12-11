@@ -177,7 +177,7 @@ describe("ingest-queue — enqueue & basic processing", () => {
 
     expect(ids).toHaveLength(1)
     const inactiveWrite = mockWriteFile.mock.calls.find(
-      ([path]) => path === `${TEST_PATH_B}/.llm-wiki/ingest-queue.json`,
+      ([path]) => path === `${TEST_PATH_B}/.code-particles/ingest-queue.json`,
     )
     expect(inactiveWrite).toBeDefined()
     const persisted = JSON.parse(String(inactiveWrite?.[1])) as Array<{
@@ -192,7 +192,7 @@ describe("ingest-queue — enqueue & basic processing", () => {
     ])
 
     mockReadFile.mockImplementation(async (path: string) => {
-      if (path === `${TEST_PATH_B}/.llm-wiki/ingest-queue.json`) {
+      if (path === `${TEST_PATH_B}/.code-particles/ingest-queue.json`) {
         return String(inactiveWrite?.[1])
       }
       throw new Error("ENOENT")
@@ -227,14 +227,14 @@ describe("ingest-queue — enqueue & basic processing", () => {
       { sourcePath: `${TEST_PATH_B}/raw/sources/second.pdf`, folderContext: "" },
     ])).resolves.toHaveLength(1)
     expect(mockWriteFile).toHaveBeenLastCalledWith(
-      `${TEST_PATH_B}/.llm-wiki/ingest-queue.json`,
+      `${TEST_PATH_B}/.code-particles/ingest-queue.json`,
       expect.stringContaining("raw/sources/second.pdf"),
     )
   })
 
   it("discards persisted tasks for deleted inactive-project sources", async () => {
     mockReadFile.mockImplementation(async (path: string) => {
-      if (path === `${TEST_PATH_B}/.llm-wiki/ingest-queue.json`) {
+      if (path === `${TEST_PATH_B}/.code-particles/ingest-queue.json`) {
         return JSON.stringify([
           {
             id: "remove-me",
@@ -298,7 +298,7 @@ describe("ingest-queue — enqueue & basic processing", () => {
     const calls = mockWriteFile.mock.calls
     expect(calls.length).toBeGreaterThan(0)
     const queuePath = calls[0][0]
-    expect(queuePath).toContain(".llm-wiki/ingest-queue.json")
+    expect(queuePath).toContain(".code-particles/ingest-queue.json")
   })
 
   it("enqueueBatch queues multiple tasks and processes them serially", async () => {
@@ -644,7 +644,7 @@ describe("ingest-queue — cancel", () => {
     expect(getQueue().map((t) => t.id)).toEqual(["ingest-failed-b"])
     const calls = mockWriteFile.mock.calls
     const [path, snapshot] = calls[calls.length - 1]
-    expect(path).toBe(`${TEST_PATH}/.llm-wiki/ingest-queue.json`)
+    expect(path).toBe(`${TEST_PATH}/.code-particles/ingest-queue.json`)
     // Not just "the removed ID is gone" — a snapshot of `[]` would satisfy that
     // while silently losing the survivor on the next restore.
     expect(JSON.parse(snapshot).map((t: { id: string }) => t.id))
@@ -1245,7 +1245,7 @@ describe("ingest-queue — pauseQueue & switch-project survival", () => {
     const writes = mockWriteFile.mock.calls
     expect(writes.length).toBeGreaterThan(0)
     const [pathArg, contentArg] = writes[writes.length - 1]
-    expect(String(pathArg)).toContain("/project/.llm-wiki/ingest-queue.json")
+    expect(String(pathArg)).toContain("/project/.code-particles/ingest-queue.json")
     const persisted = JSON.parse(String(contentArg)) as Array<{ status: string }>
     expect(persisted).toHaveLength(2)
     for (const t of persisted) expect(t.status).toBe("pending")

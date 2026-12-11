@@ -290,7 +290,7 @@
     "skillsAutoMode": "Auto",
     "slashSkillHint": "Select a skill",
     "removeSkill": "Remove {{name}}",
-    "noSkillsAvailable": "No skills found. Add SKILL.md files under .llm-wiki/skills or your user skills folder.",
+    "noSkillsAvailable": "No skills found. Add SKILL.md files under .code-particles/skills or your user skills folder.",
     "approveCommand": "Approve command",
     "skillSources": {
       "project": "Project",
@@ -512,7 +512,7 @@
       "skills": {
         "title": "Skills",
         "description": "Scan project and user skill folders, then choose which skills can be used from Chat.",
-        "paths": "Scanned folders: .llm-wiki/skills, ~/.claude/skills, ~/.codex/skills, ~/.agents/skills.",
+        "paths": "Scanned folders: .code-particles/skills, ~/.claude/skills, ~/.codex/skills, ~/.agents/skills.",
         "summary": "{{enabled}} enabled / {{total}} discovered",
         "enableAll": "Enable all",
         "disableAll": "Disable all",
@@ -806,7 +806,7 @@
         "description": "Automatically monitor a directory and import new or modified files at regular intervals.",
         "enable": "Enable scheduled import",
         "directory": "Monitor Directory",
-        "directoryHelp": "Choose an external folder outside the current Code Particles project. Project folders such as raw, raw/sources, wiki, and .llm-wiki are skipped because source folder monitoring already handles them.",
+        "directoryHelp": "Choose an external folder outside the current Code Particles project. Project folders such as raw, raw/sources, wiki, and .code-particles are skipped because source folder monitoring already handles them.",
         "managedPathWarning": "This path is inside the current Code Particles project and is already managed by source folder monitoring. Pick an external folder to avoid duplicate scans.",
         "privacyNotice": "Files from the selected directory may be copied into this project and sent to your configured LLM during ingest. Removed files are not automatically deleted from the project.",
         "browse": "Browse",
@@ -925,7 +925,7 @@
         },
         "history": {
           "title": "File version history",
-          "description": "Optional rollback snapshots are stored in .llm-wiki/history. Current files are not stored here.",
+          "description": "Optional rollback snapshots are stored in .code-particles/history. Current files are not stored here.",
           "enabled": "Record file version history",
           "enabledHint": "Disabled by default. Turning it off stops new snapshots without deleting existing history.",
           "retention": "Versions retained per file",

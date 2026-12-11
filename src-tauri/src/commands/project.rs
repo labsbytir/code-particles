@@ -202,7 +202,7 @@ related: []
   "attachmentFolderPath": "raw/assets",
   "userIgnoreFilters": [
     ".cache",
-    ".llm-wiki",
+    ".code-particles",
     ".superpowers"
   ],
   "useMarkdownLinks": false,
@@ -339,6 +339,28 @@ pub fn open_path_in_project(
     })
 }
 
+/// Rename a legacy `.llm-wiki/` data dir (pre-Code Particles) to
+/// `.code-particles/` so chats, settings, and the project UUID survive
+/// the rename. No-op when the new dir exists or no legacy dir is present.
+/// Best-effort: a failed rename leaves the legacy dir in place (the TS
+/// identity reader falls back to the legacy path).
+fn migrate_data_dir(root: &Path) {
+    let new_dir = root.join(".code-particles");
+    let legacy_dir = root.join(".llm-wiki");
+    if new_dir.exists() || !legacy_dir.is_dir() {
+        return;
+    }
+    if fs::rename(&legacy_dir, &new_dir).is_err() {
+        return;
+    }
+    let app_json = root.join(".obsidian").join("app.json");
+    if let Ok(contents) = fs::read_to_string(&app_json) {
+        if contents.contains(".llm-wiki") {
+            let _ = fs::write(&app_json, contents.replace(".llm-wiki", ".code-particles"));
+        }
+    }
+}
+
 fn validate_wiki_project_root(root: &Path) -> Result<(), String> {
     if !root.exists() {
         return Err(format!("Path does not exist: '{}'", root.display()));
@@ -360,6 +382,8 @@ fn validate_wiki_project_root(root: &Path) -> Result<(), String> {
         ));
     }
 
+    migrate_data_dir(root);
+
     Ok(())
 }
 
@@ -375,4 +399,72 @@ fn write_file_inner(path: std::path::PathBuf, contents: &str) -> Result<(), Stri
     }
     fs::write(&path, contents)
         .map_err(|e| format!("Failed to write file '{}': {}", path.display(), e))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    fn fresh_root(tag: &str) -> PathBuf {
+        let root = std::env::temp_dir()
+            .join(format!("codeparticles-migrate-{tag}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).expect("create temp root");
+        root
+    }
+
+    fn cleanup(root: &Path) {
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn migrate_renames_legacy_dir_and_patches_obsidian_filter() {
+        let root = fresh_root("rename");
+        fs::create_dir_all(root.join(".llm-wiki")).expect("legacy dir");
+        fs::write(root.join(".llm-wiki/project.json"), "{}").expect("legacy identity");
+        fs::create_dir_all(root.join(".obsidian")).expect("obsidian dir");
+        fs::write(
+            root.join(".obsidian/app.json"),
+            r#"{"userIgnoreFilters":[".llm-wiki"]}"#,
+        )
+        .expect("obsidian config");
+
+        migrate_data_dir(&root);
+
+        assert!(root.join(".code-particles/project.json").exists());
+        assert!(!root.join(".llm-wiki").exists());
+        let app_json = fs::read_to_string(root.join(".obsidian/app.json")).expect("read config");
+        assert!(app_json.contains(".code-particles"), "filter patched: {app_json}");
+        assert!(!app_json.contains(".llm-wiki"), "no legacy filter left: {app_json}");
+        cleanup(&root);
+    }
+
+    #[test]
+    fn migrate_is_noop_when_new_dir_exists() {
+        let root = fresh_root("both");
+        fs::create_dir_all(root.join(".code-particles")).expect("new dir");
+        fs::write(root.join(".code-particles/marker.txt"), "new").expect("new marker");
+        fs::create_dir_all(root.join(".llm-wiki")).expect("legacy dir");
+        fs::write(root.join(".llm-wiki/marker.txt"), "legacy").expect("legacy marker");
+
+        migrate_data_dir(&root);
+
+        assert_eq!(
+            fs::read_to_string(root.join(".code-particles/marker.txt")).expect("read new"),
+            "new"
+        );
+        assert!(root.join(".llm-wiki/marker.txt").exists());
+        cleanup(&root);
+    }
+
+    #[test]
+    fn migrate_is_noop_without_legacy_dir() {
+        let root = fresh_root("none");
+
+        migrate_data_dir(&root);
+
+        assert!(!root.join(".code-particles").exists());
+        cleanup(&root);
+    }
 }
