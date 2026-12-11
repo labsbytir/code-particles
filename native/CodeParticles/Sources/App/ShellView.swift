@@ -3,16 +3,17 @@ import SwiftUI
 /// Three-column shell mirroring the Tauri layout: icon rail, optional
 /// project file-tree column (hidden for standalone views), content.
 struct ShellView: View {
-    @State private var selectedView: AppView = .wiki
+    @StateObject private var appState = AppState()
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let palette = AppPalette.resolve(colorScheme)
         HStack(spacing: 0) {
-            IconSidebar(selectedView: $selectedView)
+            IconSidebar(selectedView: $appState.selectedView)
 
-            if !selectedView.isStandalone {
-                fileTreeColumn(palette: palette)
+            if !appState.selectedView.isStandalone, let project = appState.project {
+                FileTreeView(rootURL: project.url, selectedPath: $appState.selectedFilePath)
+                    .frame(width: 260)
                 Rectangle()
                     .fill(palette.border.color)
                     .frame(width: 1)
@@ -22,31 +23,22 @@ struct ShellView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(palette.background.color)
-    }
-
-    private func fileTreeColumn(palette: AppPalette) -> some View {
-        // Real file tree lands in Task 5; keep the column present so the
-        // layout proportions match the Tauri build from day one.
-        ZStack {
-            palette.background.color
-            Text("Files")
-                .font(.appFont(size: 12))
-                .foregroundStyle(palette.mutedForeground.color)
-        }
-        .frame(width: 260)
+        .onAppear { appState.restoreLastProject() }
     }
 
     @ViewBuilder
     private func content(palette: AppPalette) -> some View {
-        switch selectedView {
+        switch appState.selectedView {
         case .wiki:
-            Text("Wiki")
-                .font(.appFont(size: 18, weight: .semibold))
-                .foregroundStyle(palette.foreground.color)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(palette.background.color)
+            if let project = appState.project {
+                let filePath = appState.selectedFilePath
+                    ?? project.url.appendingPathComponent("wiki/index.md").path
+                MarkdownPreview(fileURL: URL(fileURLWithPath: filePath))
+            } else {
+                PlaceholderView(view: .wiki)
+            }
         default:
-            PlaceholderView(view: selectedView)
+            PlaceholderView(view: appState.selectedView)
         }
     }
 }
