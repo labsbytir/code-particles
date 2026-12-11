@@ -7,11 +7,16 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0E1084EA516F7B715331D345 /* ShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4950C6DEE5EE88C1E6E3FC /* ShellView.swift */; };
+		16176FD6DD489FBE83EE0347 /* IconSidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 444786CF85614A5861516A15 /* IconSidebar.swift */; };
 		187744C8611229BC7D32E1B1 /* CodeParticlesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C63D1A4A857438D69267BC2 /* CodeParticlesApp.swift */; };
 		35EE869B253BBDE30BDDE5A3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E84DAF33C9F66D7340B3E9C4 /* Assets.xcassets */; };
+		46079B1E315C6F8DECF06FF1 /* ContentViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11940058A111E8A23E1A5811 /* ContentViews.swift */; };
 		5F1E01B07D399D4859CD9947 /* PlaceholderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272BD89298BCD851C3B76AF2 /* PlaceholderTests.swift */; };
 		7F42D602FF213E984171E142 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FFC0562F0912A442F0BF028 /* Theme.swift */; };
 		842B76D1D145917284949C7A /* JetBrainsMono-wght.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F598501EA77F9EB4A79690D5 /* JetBrainsMono-wght.ttf */; };
+		9DCF0D6C405AB41BD7914030 /* AppViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE871FA7DE8A1EC45B9C292F /* AppViewTests.swift */; };
+		C5A4137824D91E2F269F0102 /* AppView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13397E79DA6544EEF659DDD5 /* AppView.swift */; };
 		F7A05D0BFBDDD898D1AEA4CF /* JETBRAINS-MONO-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = E3644BA0210D06270520FFDA /* JETBRAINS-MONO-OFL.txt */; };
 		FE7DB7061F8D6D979257B732 /* ThemeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BB5944B41B14A1B6DD86859 /* ThemeTests.swift */; };
 /* End PBXBuildFile section */
@@ -27,14 +32,19 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		11940058A111E8A23E1A5811 /* ContentViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentViews.swift; sourceTree = "<group>"; };
+		13397E79DA6544EEF659DDD5 /* AppView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppView.swift; sourceTree = "<group>"; };
 		272BD89298BCD851C3B76AF2 /* PlaceholderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceholderTests.swift; sourceTree = "<group>"; };
+		444786CF85614A5861516A15 /* IconSidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconSidebar.swift; sourceTree = "<group>"; };
 		4C63D1A4A857438D69267BC2 /* CodeParticlesApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeParticlesApp.swift; sourceTree = "<group>"; };
 		6BB5944B41B14A1B6DD86859 /* ThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeTests.swift; sourceTree = "<group>"; };
+		7C4950C6DEE5EE88C1E6E3FC /* ShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellView.swift; sourceTree = "<group>"; };
 		7FFC0562F0912A442F0BF028 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		C1278B63EB550282A4C073E2 /* CodeParticlesTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CodeParticlesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DCB6F92BB66FC30E6BD1D86E /* CodeParticles.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CodeParticles.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E3644BA0210D06270520FFDA /* JETBRAINS-MONO-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "JETBRAINS-MONO-OFL.txt"; sourceTree = "<group>"; };
 		E84DAF33C9F66D7340B3E9C4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		EE871FA7DE8A1EC45B9C292F /* AppViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppViewTests.swift; sourceTree = "<group>"; };
 		F598501EA77F9EB4A79690D5 /* JetBrainsMono-wght.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "JetBrainsMono-wght.ttf"; sourceTree = "<group>"; };
 		FE8BC05FCF3429B48D8F6534 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -80,7 +90,11 @@
 		84F5BFB63C9A12C5EFA29D7B /* App */ = {
 			isa = PBXGroup;
 			children = (
+				13397E79DA6544EEF659DDD5 /* AppView.swift */,
 				4C63D1A4A857438D69267BC2 /* CodeParticlesApp.swift */,
+				11940058A111E8A23E1A5811 /* ContentViews.swift */,
+				444786CF85614A5861516A15 /* IconSidebar.swift */,
+				7C4950C6DEE5EE88C1E6E3FC /* ShellView.swift */,
 				7FFC0562F0912A442F0BF028 /* Theme.swift */,
 			);
 			path = App;
@@ -89,6 +103,7 @@
 		B1117D0BB64E40517F1DF585 /* CodeParticlesTests */ = {
 			isa = PBXGroup;
 			children = (
+				EE871FA7DE8A1EC45B9C292F /* AppViewTests.swift */,
 				272BD89298BCD851C3B76AF2 /* PlaceholderTests.swift */,
 				6BB5944B41B14A1B6DD86859 /* ThemeTests.swift */,
 			);
@@ -194,6 +209,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9DCF0D6C405AB41BD7914030 /* AppViewTests.swift in Sources */,
 				5F1E01B07D399D4859CD9947 /* PlaceholderTests.swift in Sources */,
 				FE7DB7061F8D6D979257B732 /* ThemeTests.swift in Sources */,
 			);
@@ -203,7 +219,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C5A4137824D91E2F269F0102 /* AppView.swift in Sources */,
 				187744C8611229BC7D32E1B1 /* CodeParticlesApp.swift in Sources */,
+				46079B1E315C6F8DECF06FF1 /* ContentViews.swift in Sources */,
+				16176FD6DD489FBE83EE0347 /* IconSidebar.swift in Sources */,
+				0E1084EA516F7B715331D345 /* ShellView.swift in Sources */,
 				7F42D602FF213E984171E142 /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

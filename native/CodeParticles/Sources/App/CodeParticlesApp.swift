@@ -35,24 +35,10 @@ struct CodeParticlesApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootPlaceholderView()
+            ShellView()
                 .frame(minWidth: 900, minHeight: 600)
                 .preferredColorScheme(themeMode.preferredColorScheme)
         }
         .windowResizability(.contentMinSize)
-    }
-}
-
-private struct RootPlaceholderView: View {
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        let palette = AppPalette.resolve(colorScheme)
-        ZStack {
-            palette.background.color.ignoresSafeArea()
-            Text("Code Particles")
-                .font(.appFont(size: 20, weight: .semibold))
-                .foregroundStyle(palette.foreground.color)
-        }
     }
 }
