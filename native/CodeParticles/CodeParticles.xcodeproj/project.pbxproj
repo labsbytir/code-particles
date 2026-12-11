@@ -1,0 +1,438 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		187744C8611229BC7D32E1B1 /* CodeParticlesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C63D1A4A857438D69267BC2 /* CodeParticlesApp.swift */; };
+		35EE869B253BBDE30BDDE5A3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E84DAF33C9F66D7340B3E9C4 /* Assets.xcassets */; };
+		5F1E01B07D399D4859CD9947 /* PlaceholderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272BD89298BCD851C3B76AF2 /* PlaceholderTests.swift */; };
+		842B76D1D145917284949C7A /* JetBrainsMono-wght.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F598501EA77F9EB4A79690D5 /* JetBrainsMono-wght.ttf */; };
+		F7A05D0BFBDDD898D1AEA4CF /* JETBRAINS-MONO-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = E3644BA0210D06270520FFDA /* JETBRAINS-MONO-OFL.txt */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C4DD054FF2CD3A05E916912D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 249BE7090A4A5537B23E2ACE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 98A0F3FCA651A90E43DD0A2F;
+			remoteInfo = CodeParticles;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		272BD89298BCD851C3B76AF2 /* PlaceholderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceholderTests.swift; sourceTree = "<group>"; };
+		4C63D1A4A857438D69267BC2 /* CodeParticlesApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodeParticlesApp.swift; sourceTree = "<group>"; };
+		C1278B63EB550282A4C073E2 /* CodeParticlesTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CodeParticlesTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DCB6F92BB66FC30E6BD1D86E /* CodeParticles.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CodeParticles.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E3644BA0210D06270520FFDA /* JETBRAINS-MONO-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "JETBRAINS-MONO-OFL.txt"; sourceTree = "<group>"; };
+		E84DAF33C9F66D7340B3E9C4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F598501EA77F9EB4A79690D5 /* JetBrainsMono-wght.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "JetBrainsMono-wght.ttf"; sourceTree = "<group>"; };
+		FE8BC05FCF3429B48D8F6534 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0BF1C213707CCEA0F50D5C7B /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				E84DAF33C9F66D7340B3E9C4 /* Assets.xcassets */,
+				FE8BC05FCF3429B48D8F6534 /* Info.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		2EC82CEEE4F90D33E2154266 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DCB6F92BB66FC30E6BD1D86E /* CodeParticles.app */,
+				C1278B63EB550282A4C073E2 /* CodeParticlesTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		3384A96926CC47D47770C8E5 = {
+			isa = PBXGroup;
+			children = (
+				B1117D0BB64E40517F1DF585 /* CodeParticlesTests */,
+				D01945E3CF675E21EB1CECF0 /* Fonts */,
+				0BF1C213707CCEA0F50D5C7B /* Resources */,
+				6A441C5CC7FA7966C908A82B /* Sources */,
+				2EC82CEEE4F90D33E2154266 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		6A441C5CC7FA7966C908A82B /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				84F5BFB63C9A12C5EFA29D7B /* App */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		84F5BFB63C9A12C5EFA29D7B /* App */ = {
+			isa = PBXGroup;
+			children = (
+				4C63D1A4A857438D69267BC2 /* CodeParticlesApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		B1117D0BB64E40517F1DF585 /* CodeParticlesTests */ = {
+			isa = PBXGroup;
+			children = (
+				272BD89298BCD851C3B76AF2 /* PlaceholderTests.swift */,
+			);
+			name = CodeParticlesTests;
+			path = Tests/CodeParticlesTests;
+			sourceTree = "<group>";
+		};
+		D01945E3CF675E21EB1CECF0 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				E3644BA0210D06270520FFDA /* JETBRAINS-MONO-OFL.txt */,
+				F598501EA77F9EB4A79690D5 /* JetBrainsMono-wght.ttf */,
+			);
+			name = Fonts;
+			path = Resources/Fonts;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		92F573DA5540224CACFDB6DF /* CodeParticlesTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B9A8DA5D5D6ACC464B7F2BFB /* Build configuration list for PBXNativeTarget "CodeParticlesTests" */;
+			buildPhases = (
+				741E939891228F80851E1043 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F7A094E4D00C9A8AC272EE01 /* PBXTargetDependency */,
+			);
+			name = CodeParticlesTests;
+			packageProductDependencies = (
+			);
+			productName = CodeParticlesTests;
+			productReference = C1278B63EB550282A4C073E2 /* CodeParticlesTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		98A0F3FCA651A90E43DD0A2F /* CodeParticles */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5FA4F0FAEC4CF11E5636D28D /* Build configuration list for PBXNativeTarget "CodeParticles" */;
+			buildPhases = (
+				9CCA3FF4CF71A3094977D3D4 /* Sources */,
+				F62AC816992308E4AC770883 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CodeParticles;
+			packageProductDependencies = (
+			);
+			productName = CodeParticles;
+			productReference = DCB6F92BB66FC30E6BD1D86E /* CodeParticles.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		249BE7090A4A5537B23E2ACE /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = ADA718BBBE712AC194EE0B41 /* Build configuration list for PBXProject "CodeParticles" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 3384A96926CC47D47770C8E5;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2EC82CEEE4F90D33E2154266 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				98A0F3FCA651A90E43DD0A2F /* CodeParticles */,
+				92F573DA5540224CACFDB6DF /* CodeParticlesTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F62AC816992308E4AC770883 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				35EE869B253BBDE30BDDE5A3 /* Assets.xcassets in Resources */,
+				F7A05D0BFBDDD898D1AEA4CF /* JETBRAINS-MONO-OFL.txt in Resources */,
+				842B76D1D145917284949C7A /* JetBrainsMono-wght.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		741E939891228F80851E1043 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5F1E01B07D399D4859CD9947 /* PlaceholderTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9CCA3FF4CF71A3094977D3D4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				187744C8611229BC7D32E1B1 /* CodeParticlesApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F7A094E4D00C9A8AC272EE01 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 98A0F3FCA651A90E43DD0A2F /* CodeParticles */;
+			targetProxy = C4DD054FF2CD3A05E916912D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		02AD1EACFE8BD56F9FAF3E2B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.labsbytir.codeparticles.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CodeParticles.app/Contents/MacOS/CodeParticles";
+			};
+			name = Release;
+		};
+		54F20520185727E107E7FD4B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		8CE5F194F0C11EBABC0D54AA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.labsbytir.codeparticles;
+				PRODUCT_NAME = CodeParticles;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		8FC296635395B58FB5AFE305 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		984D9AF6B29FA88619AD0371 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.labsbytir.codeparticles;
+				PRODUCT_NAME = CodeParticles;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		F3249C91D7318A7736B5071C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.labsbytir.codeparticles.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CodeParticles.app/Contents/MacOS/CodeParticles";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5FA4F0FAEC4CF11E5636D28D /* Build configuration list for PBXNativeTarget "CodeParticles" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				984D9AF6B29FA88619AD0371 /* Debug */,
+				8CE5F194F0C11EBABC0D54AA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		ADA718BBBE712AC194EE0B41 /* Build configuration list for PBXProject "CodeParticles" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				54F20520185727E107E7FD4B /* Debug */,
+				8FC296635395B58FB5AFE305 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B9A8DA5D5D6ACC464B7F2BFB /* Build configuration list for PBXNativeTarget "CodeParticlesTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F3249C91D7318A7736B5071C /* Debug */,
+				02AD1EACFE8BD56F9FAF3E2B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 249BE7090A4A5537B23E2ACE /* Project object */;
+}

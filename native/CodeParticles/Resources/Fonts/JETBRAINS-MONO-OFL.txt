@@ -1,0 +1,10 @@
+JetBrainsMono-wght.ttf — JetBrains Mono variable font
+
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: https://scripts.sil.org/OFL
+License URL (from font metadata): https://scripts.sil.org/OFL
+
+Bundled with Code Particles under OFL 1.1 terms. The font has not been
+modified from the supplied file except for the file name.
