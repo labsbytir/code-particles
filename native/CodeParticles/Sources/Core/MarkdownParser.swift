@@ -27,6 +27,7 @@ public enum MarkdownParser {
         var paragraph: [String] = []
         var listItems: [String] = []
         var listOrdered: Bool? = nil
+        var inComment = false
 
         func flushParagraph() {
             guard !paragraph.isEmpty else { return }
@@ -56,7 +57,7 @@ public enum MarkdownParser {
         var i = 0
         while i < lines.count {
             let raw = lines[i]
-            let line = raw.trimmingCharacters(in: .whitespaces)
+            var line = raw.trimmingCharacters(in: .whitespaces)
             i += 1
 
             if line.isEmpty {
@@ -78,6 +79,35 @@ public enum MarkdownParser {
                 continue
             }
 
+            // Strip HTML comments outside fences (shipped templates use
+            // <!-- --> hints that should not render as content).
+            if inComment {
+                if let end = line.range(of: "-->") {
+                    inComment = false
+                    line = String(line[end.upperBound...]).trimmingCharacters(in: .whitespaces)
+                    if line.isEmpty { continue }
+                } else {
+                    continue
+                }
+            }
+            if line.contains("<!--") {
+                var stripped = ""
+                var rest = line[...]
+                while let start = rest.range(of: "<!--") {
+                    stripped += rest[..<start.lowerBound]
+                    if let end = rest.range(of: "-->", range: start.upperBound..<rest.endIndex) {
+                        rest = rest[end.upperBound...]
+                    } else {
+                        inComment = true
+                        rest = ""
+                        break
+                    }
+                }
+                stripped += rest
+                line = stripped.trimmingCharacters(in: .whitespaces)
+                if line.isEmpty { continue }
+            }
+
             // Heading.
             if let heading = parseHeading(line) {
                 flushAll()
@@ -93,14 +123,15 @@ public enum MarkdownParser {
             }
 
             // Table: header row followed by a |---| separator row.
-            if line.hasPrefix("|"), i < lines.count, isTableSeparator(lines[i]) {
+            // Outer pipes are optional (GFM allows omitting them).
+            if line.contains("|"), i < lines.count, isTableSeparator(lines[i]) {
                 flushAll()
                 let headers = splitTableRow(line)
                 i += 1 // consume separator
                 var rows: [[String]] = []
                 while i < lines.count {
                     let rowLine = lines[i].trimmingCharacters(in: .whitespaces)
-                    if rowLine.isEmpty || !rowLine.hasPrefix("|") { break }
+                    if rowLine.isEmpty || !rowLine.contains("|") { break }
                     rows.append(splitTableRow(rowLine))
                     i += 1
                 }
@@ -191,7 +222,7 @@ public enum MarkdownParser {
 
     private static func isTableSeparator(_ line: String) -> Bool {
         let trimmed = line.trimmingCharacters(in: .whitespaces)
-        guard trimmed.hasPrefix("|"), trimmed.hasSuffix("|"), trimmed.count > 2 else { return false }
+        guard trimmed.contains("|") || trimmed.contains("-") else { return false }
         let cells = splitTableRow(trimmed)
         return !cells.isEmpty && cells.allSatisfy { cell in
             let c = cell.trimmingCharacters(in: .whitespaces)

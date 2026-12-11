@@ -42,7 +42,7 @@ struct CodeParticlesApp: App {
     var body: some Scene {
         WindowGroup {
             ShellView()
-                .frame(minWidth: 900, minHeight: 600)
+                .frame(minWidth: 680, minHeight: 480)
                 .preferredColorScheme(themeMode.preferredColorScheme)
         }
         .windowResizability(.contentMinSize)

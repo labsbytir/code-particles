@@ -4,10 +4,14 @@ import Foundation
 public struct WikiProject: Codable, Equatable, Sendable, Hashable {
     public var name: String
     public var path: String
+    /// Per-project LLM output language chosen at creation (persisted in
+    /// the identity file; older projects without it decode as nil).
+    public var outputLanguage: String?
 
-    public init(name: String, path: String) {
+    public init(name: String, path: String, outputLanguage: String? = nil) {
         self.name = name
         self.path = path
+        self.outputLanguage = outputLanguage
     }
 
     public var url: URL { URL(fileURLWithPath: path) }
@@ -42,8 +46,14 @@ public enum ProjectService {
         templateID: String,
         outputLanguage: String = "English"
     ) throws -> WikiProject {
+        let trimmedName = name.trimmingCharacters(in: .whitespaces)
+        guard !trimmedName.isEmpty, trimmedName != ".", trimmedName != "..",
+              !trimmedName.contains("/"), !trimmedName.contains("\\")
+        else {
+            throw ProjectError.invalidProject("Invalid project name: '\(name)'")
+        }
         let fm = FileManager.default
-        let root = URL(fileURLWithPath: parentPath).appendingPathComponent(name)
+        let root = URL(fileURLWithPath: parentPath).appendingPathComponent(trimmedName)
         if fm.fileExists(atPath: root.path) {
             throw ProjectError.directoryExists(root.path)
         }
@@ -79,13 +89,20 @@ public enum ProjectService {
         try write(root.appendingPathComponent(".obsidian/appearance.json"), obsidianAppearance)
         try write(root.appendingPathComponent(".obsidian/core-plugins.json"), obsidianCorePlugins)
 
-        // Project identity (same shape the TS layer writes via ensureProjectId).
+        // Project identity (same shape the TS layer writes via ensureProjectId,
+        // plus the creation-time output language for round-trip on open).
         let identityDir = root.appendingPathComponent(dataDirName)
         try fm.createDirectory(at: identityDir, withIntermediateDirectories: true)
-        let identity = "{\"id\": \"\(UUID().uuidString.lowercased())\", \"createdAt\": \(Int(Date().timeIntervalSince1970 * 1000))}"
+        let identityObject: [String: Any] = [
+            "id": UUID().uuidString.lowercased(),
+            "createdAt": Int(Date().timeIntervalSince1970 * 1000),
+            "outputLanguage": outputLanguage,
+        ]
+        let identityData = try JSONSerialization.data(withJSONObject: identityObject)
+        let identity = String(decoding: identityData, as: UTF8.self)
         try write(identityDir.appendingPathComponent("project.json"), identity)
 
-        return WikiProject(name: name, path: root.path)
+        return WikiProject(name: trimmedName, path: root.path, outputLanguage: outputLanguage)
     }
 
     public static func validateProject(atPath path: String) throws {
@@ -110,7 +127,18 @@ public enum ProjectService {
         try validateProject(atPath: path)
         try migrateLegacyDataDir(at: URL(fileURLWithPath: path))
         let name = URL(fileURLWithPath: path).lastPathComponent
-        return WikiProject(name: name, path: path)
+        return WikiProject(name: name, path: path, outputLanguage: readOutputLanguage(atPath: path))
+    }
+
+    /// Output language persisted in the identity file at creation time.
+    public static func readOutputLanguage(atPath path: String) -> String? {
+        let identityURL = URL(fileURLWithPath: path)
+            .appendingPathComponent(dataDirName)
+            .appendingPathComponent("project.json")
+        guard let data = try? Data(contentsOf: identityURL),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return nil }
+        return object["outputLanguage"] as? String
     }
 
     /// Rename legacy `.llm-wiki` dirs to `.code-particles` (ports the Rust

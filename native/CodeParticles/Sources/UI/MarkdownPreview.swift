@@ -1,5 +1,26 @@
 import SwiftUI
 
+/// File-type gate for the preview pane (pure, tested): markdown-ish text
+/// renders as markdown, images render as images, everything else gets a
+/// placeholder instead of a UTF-8 decode error or markdown soup.
+enum PreviewKind: Equatable {
+    case markdown
+    case image
+    case unsupported
+
+    static func kind(forPath path: String) -> PreviewKind {
+        let ext = URL(fileURLWithPath: path).pathExtension.lowercased()
+        switch ext {
+        case "md", "markdown", "txt":
+            return .markdown
+        case "png", "jpg", "jpeg", "gif", "webp", "svg", "heic", "tiff":
+            return .image
+        default:
+            return .unsupported
+        }
+    }
+}
+
 /// Native markdown preview: block parser (MarkdownParser) + inline
 /// AttributedString rendering. Frontmatter is stripped by the parser.
 struct MarkdownPreview: View {
@@ -10,6 +31,34 @@ struct MarkdownPreview: View {
 
     var body: some View {
         let palette = AppPalette.resolve(colorScheme)
+        switch PreviewKind.kind(forPath: fileURL.path) {
+        case .image:
+            ScrollView {
+                imageView(path: fileURL.path, alt: fileURL.lastPathComponent, palette: palette)
+                    .padding(24)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .background(palette.background.color)
+        case .unsupported:
+            VStack(spacing: 10) {
+                Image(systemName: "doc")
+                    .font(.system(size: 36, weight: .light))
+                    .foregroundStyle(palette.mutedForeground.color)
+                Text(fileURL.lastPathComponent)
+                    .font(.appFont(size: 14, weight: .medium))
+                    .foregroundStyle(palette.foreground.color)
+                Text("Preview available in a later phase.")
+                    .font(.appFont(size: 13))
+                    .foregroundStyle(palette.mutedForeground.color)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(palette.background.color)
+        case .markdown:
+            markdownBody(palette: palette)
+        }
+    }
+
+    private func markdownBody(palette: AppPalette) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if let loadError {

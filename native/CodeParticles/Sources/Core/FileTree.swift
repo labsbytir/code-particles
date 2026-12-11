@@ -20,21 +20,35 @@ public enum FileTreeBuilder {
         ".code-particles", ".llm-wiki", ".obsidian", ".git", "node_modules", ".DS_Store",
     ]
 
+    /// Depth cap mirroring the Rust backend's walk bound (fs.rs);
+    /// symlinked directories are skipped so cycles cannot recurse.
+    private static let maxDepth = 30
+
     /// Recursive listing for the sidebar tree. Hidden app dirs excluded;
     /// directories sort before files, then alphabetically.
     public static func buildTree(at root: URL) -> [FileNode] {
+        buildTree(at: root, depth: 0)
+    }
+
+    private static func buildTree(at root: URL, depth: Int) -> [FileNode] {
+        guard depth <= maxDepth else { return [] }
         let fm = FileManager.default
         guard let entries = try? fm.contentsOfDirectory(
             at: root,
-            includingPropertiesForKeys: [.isDirectoryKey],
+            includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey],
             options: [.skipsHiddenFiles]
         ) else { return [] }
 
         var nodes: [FileNode] = []
         for entry in entries where !excludedNames.contains(entry.lastPathComponent) {
-            let isDir = (try? entry.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? false
+            let values = try? entry.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            let isDir = values?.isDirectory ?? false
+            let isSymlink = values?.isSymbolicLink ?? false
+            // Skip every symlink: dir symlinks can cycle, and a symlinked
+            // dir may also report as a plain file via resource values.
+            if isSymlink { continue }
             if isDir {
-                let children = buildTree(at: entry)
+                let children = buildTree(at: entry, depth: depth + 1)
                 nodes.append(FileNode(
                     name: entry.lastPathComponent,
                     url: entry,

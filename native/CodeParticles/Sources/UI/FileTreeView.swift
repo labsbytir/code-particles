@@ -37,11 +37,10 @@ struct FileTreeView: View {
         }
         .listStyle(.sidebar)
         .background(palette.background.color)
-        .task(id: rootURL) { reload() }
-        .onChange(of: rootURL) { _, _ in reload() }
-    }
-
-    private func reload() {
-        tree = FileTreeBuilder.buildTree(at: rootURL)
+        .task(id: rootURL) {
+            // Build off the main actor: large raw/ trees must not freeze UI.
+            let root = rootURL
+            tree = await Task.detached { FileTreeBuilder.buildTree(at: root) }.value
+        }
     }
 }

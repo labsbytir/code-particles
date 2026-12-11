@@ -8,10 +8,11 @@ struct ShellView: View {
 
     var body: some View {
         let palette = AppPalette.resolve(colorScheme)
+        GeometryReader { proxy in
         HStack(spacing: 0) {
-            IconSidebar(selectedView: $appState.selectedView)
+            IconSidebar(selectedView: $appState.selectedView, appState: appState)
 
-            if !appState.selectedView.isStandalone, let project = appState.project {
+            if !appState.selectedView.isStandalone, let project = appState.project, proxy.size.width >= 1000 {
                 FileTreeView(rootURL: project.url, selectedPath: $appState.selectedFilePath)
                     .frame(width: 260)
                 Rectangle()
@@ -21,6 +22,7 @@ struct ShellView: View {
 
             content(palette: palette)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
         }
         .background(palette.background.color)
         .onAppear { appState.restoreLastProject() }

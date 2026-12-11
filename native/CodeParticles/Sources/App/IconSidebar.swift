@@ -4,6 +4,7 @@ import SwiftUI
 /// icon buttons. Bottom group (settings) is pinned to the end.
 struct IconSidebar: View {
     @Binding var selectedView: AppView
+    @ObservedObject var appState: AppState
     @Environment(\.colorScheme) private var colorScheme
 
     private var topViews: [AppView] {
@@ -26,6 +27,19 @@ struct IconSidebar: View {
             }
 
             Spacer()
+
+            Button {
+                appState.closeProject()
+            } label: {
+                Image(systemName: "arrow.left.arrow.right")
+                    .font(.system(size: 16))
+                    .frame(width: 40, height: 40)
+                    .foregroundStyle(palette.sidebarForeground.color.opacity(0.7))
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            }
+            .buttonStyle(.plain)
+            .disabled(appState.project == nil)
+            .help("Switch project")
 
             sidebarButton(.settings, palette: palette)
         }
