@@ -35,8 +35,10 @@ struct ShellView: View {
                     ?? project.url.appendingPathComponent("wiki/index.md").path
                 MarkdownPreview(fileURL: URL(fileURLWithPath: filePath))
             } else {
-                PlaceholderView(view: .wiki)
+                WelcomeView(appState: appState)
             }
+        case .settings:
+            SettingsView()
         default:
             PlaceholderView(view: appState.selectedView)
         }
