@@ -21,7 +21,35 @@ public enum OpenCodeServerError: Error, LocalizedError {
 /// spawning our own background instance — separate port and password, so
 /// other apps sharing the machine keep working untouched. Only a server
 /// we spawned (`owned`) is ever terminated.
+/// Thread-safe holder for the spawned child so app termination can kill
+/// it synchronously (actor-isolated async stop races process exit and
+/// previously orphaned servers on every relaunch).
+public final class OpenCodeChildBox: @unchecked Sendable {
+    private var process: Process?
+    private let lock = NSLock()
+
+    public init() {}
+
+    public func set(_ process: Process?) {
+        lock.lock(); defer { lock.unlock() }
+        self.process = process
+    }
+
+    public func terminateCurrent() {
+        lock.lock(); defer { lock.unlock() }
+        process?.terminate()
+        process = nil
+    }
+
+    public var isRunning: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return process?.isRunning ?? false
+    }
+}
+
 public actor OpenCodeServer {
+    public nonisolated let childBox = OpenCodeChildBox()
+
     public private(set) var baseURL: URL?
     public private(set) var password: String?
     public private(set) var owned: Bool = false
@@ -73,6 +101,7 @@ public actor OpenCodeServer {
             environment: ["OPENCODE_SERVER_PASSWORD": generatedPassword]
         )
         process = spawnedProcess
+        childBox.set(spawnedProcess)
 
         let deadline = Date().addingTimeInterval(30)
         Task { [weak self] in
@@ -125,6 +154,7 @@ public actor OpenCodeServer {
 
     public func stop() async {
         if owned {
+            childBox.terminateCurrent()
             process?.terminate()
         }
         process = nil

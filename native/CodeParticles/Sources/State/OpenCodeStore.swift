@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 
 public struct OCToolCall: Identifiable, Equatable, Sendable {
@@ -73,7 +74,18 @@ public final class OpenCodeStore: ObservableObject {
     private var eventTask: Task<Void, Never>?
     private var startedForProject: String?
 
-    public init() {}
+    public init() {
+        // Kill the owned server synchronously on app quit so relaunches
+        // never accumulate orphaned `opencode serve` processes.
+        let box = server.childBox
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification,
+            object: nil,
+            queue: nil
+        ) { _ in
+            box.terminateCurrent()
+        }
+    }
 
     public var isReady: Bool {
         if case .ready = phase { return true }
