@@ -73,6 +73,7 @@ public final class OpenCodeStore: ObservableObject {
     private var api: OpenCodeAPI?
     private var promptedForBinaryGrant = false
     private var sessionSpawnConsent: Set<String> = []
+    private var usingHelper = false
     /// Kept-alive security-scoped grants (sandbox): project folders and
     /// OpenCode config/data/binary folders the user explicitly granted.
     private var grantedAccessURLs: [URL] = []
@@ -89,6 +90,7 @@ public final class OpenCodeStore: ObservableObject {
             queue: nil
         ) { _ in
             box.terminateCurrent()
+            OpenCodeHelperClient.writeStopRequest()
         }
     }
 
@@ -158,11 +160,30 @@ public final class OpenCodeStore: ObservableObject {
                     : " Found on this Mac: \(info.locatedPaths.joined(separator: ", "))."
                 let decision = await PermissionCenter.shared.prompt(AccessRequest(
                     title: "Allow access to your OpenCode installation?",
-                    message: "Code Particles runs in a sandbox container and could not find the opencode binary outside it.\(foundNote) Grant access to the folders below so it can locate and run your existing OpenCode. Nothing outside the folders you pick is touched.",
+                    message: "Code Particles runs in a sandbox container and could not find the opencode binary outside it.\(foundNote) With your permission, a small assistant helper outside the container will search this Mac for opencode and run it in the background. The app itself stays contained; the helper only locates and runs opencode.",
                     paths: promptPaths,
                     consentKey: "opencode-folders"
                 ))
                 if decision != .denied {
+                    if OpenCodeHelperClient.isSandboxed() {
+                        // The unsandboxed helper can search the real Mac
+                        // and run the binary; the main app stays contained.
+                        do {
+                            let detected = try await OpenCodeHelperClient.detect()
+                            binary = OpenCodeBinaryInfo(
+                                path: detected.path,
+                                version: detected.version,
+                                checked: detected.checked,
+                                locatedPaths: detected.located
+                            )
+                            if let binaryPath = detected.path {
+                                await connectViaHelper(binaryPath: binaryPath)
+                                return
+                            }
+                        } catch {
+                            globalError = error.localizedDescription
+                        }
+                    }
                     promptForFoldersAndGrant()
                 }
             }
@@ -211,7 +232,51 @@ public final class OpenCodeStore: ObservableObject {
         }
     }
 
+    /// Sandboxed path: attach if a server answers, otherwise spawn via
+    /// the unsandboxed assistant helper (after spawn consent). The main
+    /// app never executes outside its container itself.
+    private func connectViaHelper(binaryPath: String) async {
+        phase = .attaching
+        let manual = UserDefaults.standard.string(forKey: "opencodeServerURL")
+        if let attached = try? await server.attachOnly(manualURLString: manual) {
+            api = OpenCodeAPI(baseURL: attached.baseURL, password: attached.password)
+            phase = .ready(owned: false)
+            serverLog = await server.logTail
+            startEventLoop(baseURL: attached.baseURL, password: attached.password)
+            await loadCatalogAndSessions()
+            return
+        }
+        guard await ensureSpawnConsent(URL(fileURLWithPath: binaryPath)) else {
+            phase = .error("Permission denied to run \(binaryPath).")
+            return
+        }
+        phase = .spawning
+        let password = UUID().uuidString.replacingOccurrences(of: "-", with: "")
+        do {
+            let result = try await OpenCodeHelperClient.spawn(binary: binaryPath, password: password)
+            guard result.state == "ready", let urlString = result.baseURL, let url = URL(string: urlString) else {
+                throw OpenCodeAPIError.transport(result.error ?? "Assistant helper failed to start OpenCode.")
+            }
+            usingHelper = true
+            api = OpenCodeAPI(baseURL: url, password: password)
+            phase = .ready(owned: true)
+            serverLog = result.logTail
+            if await server.lockedServerFound {
+                globalError = "A shared OpenCode server was found but is auth-locked; using a separate background instance so other apps are unaffected."
+            }
+            startEventLoop(baseURL: url, password: password)
+            await loadCatalogAndSessions()
+        } catch {
+            phase = .error(error.localizedDescription)
+            serverLog = await server.logTail
+        }
+    }
+
     public func connect(binaryURL: URL) async {
+        if OpenCodeHelperClient.isSandboxed() {
+            await connectViaHelper(binaryPath: binaryURL.path)
+            return
+        }
         phase = .attaching
         let manual = UserDefaults.standard.string(forKey: "opencodeServerURL")
 
@@ -252,6 +317,10 @@ public final class OpenCodeStore: ObservableObject {
     public func stop() async {
         eventTask?.cancel()
         eventTask = nil
+        if usingHelper {
+            OpenCodeHelperClient.writeStopRequest()
+            usingHelper = false
+        }
         await server.stop()
         api = nil
         phase = .idle
