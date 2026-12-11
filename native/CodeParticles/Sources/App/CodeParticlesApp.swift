@@ -5,6 +5,15 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         Self.registerBundledFonts()
+        if ProcessInfo.processInfo.environment["CODEPARTICLES_BACKGROUND_TEST"] == "1" {
+            // Automated testing: stay behind every other window and never
+            // activate, so the app can be driven via AX/screenshots
+            // without stealing focus from the user's foreground app.
+            NSApp.setActivationPolicy(.accessory)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                NSApp.windows.forEach { $0.orderBack(nil) }
+            }
+        }
     }
 
     static func registerBundledFonts() {
