@@ -172,6 +172,7 @@ struct WelcomeView: View {
         panel.prompt = "Choose"
         if panel.runModal() == .OK, let url = panel.url {
             parentPath = url.path
+            BookmarkStore.saveBookmark(forPath: url.path)
         }
     }
 
@@ -181,6 +182,7 @@ struct WelcomeView: View {
         panel.canChooseDirectories = true
         panel.prompt = "Open"
         if panel.runModal() == .OK, let url = panel.url {
+            BookmarkStore.saveBookmark(forPath: url.path)
             open(path: url.path)
         }
     }

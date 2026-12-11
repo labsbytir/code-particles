@@ -7,6 +7,9 @@ final class AppState: ObservableObject {
     @Published var selectedView: AppView = .wiki
     @Published var selectedFilePath: String?
 
+    /// Currently held security-scoped access for the open project (sandbox).
+    private var accessedURL: URL?
+
     /// Open the most recent project that still exists (launch behavior
     /// parity with the Tauri build's last-project restore). Stale recents
     /// (deleted/moved folders) are pruned instead of blocking restore.
@@ -23,6 +26,15 @@ final class AppState: ObservableObject {
     }
 
     func openProject(atPath path: String) throws {
+        // Establish sandbox access for bookmarked folders before any reads.
+        if let accessedURL {
+            accessedURL.stopAccessingSecurityScopedResource()
+            self.accessedURL = nil
+        }
+        if let resolved = BookmarkStore.resolvedURL(forPath: path),
+           resolved.startAccessingSecurityScopedResource() {
+            accessedURL = resolved
+        }
         let opened = try ProjectService.openProject(path: path)
         project = opened
         ProjectStore.addRecent(opened)
@@ -33,6 +45,8 @@ final class AppState: ObservableObject {
 
     /// Return to the welcome screen (switch-project affordance).
     func closeProject() {
+        accessedURL?.stopAccessingSecurityScopedResource()
+        accessedURL = nil
         project = nil
         selectedFilePath = nil
     }

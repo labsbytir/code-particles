@@ -266,6 +266,56 @@ public enum ProjectService {
     """
 }
 
+/// Security-scoped bookmarks for user-granted project folders. Under the
+/// App Sandbox the app may only touch its container plus folders the user
+/// picked in a panel; bookmarks persist that grant across launches.
+public enum BookmarkStore {
+    private static let key = "projectBookmarks"
+
+    public static func saveBookmark(forPath path: String) {
+        guard let data = try? URL(fileURLWithPath: path).bookmarkData(
+            options: [.withSecurityScope],
+            includingResourceValuesForKeys: nil,
+            relativeTo: nil
+        ) else { return }
+        var map = (UserDefaults.standard.dictionary(forKey: key) as? [String: Data]) ?? [:]
+        map[path] = data
+        UserDefaults.standard.set(map, forKey: key)
+    }
+
+    /// Start accessing every granted folder; returned URLs must be kept
+    /// alive for the process lifetime (sandbox grants end when released).
+    public static func startAllGrantedAccess() -> [URL] {
+        guard let map = UserDefaults.standard.dictionary(forKey: key) as? [String: Data] else { return [] }
+        var accessed: [URL] = []
+        for (_, data) in map {
+            var stale = false
+            guard let url = try? URL(
+                resolvingBookmarkData: data,
+                options: [.withSecurityScope],
+                relativeTo: nil,
+                bookmarkDataIsStale: &stale
+            ), url.startAccessingSecurityScopedResource() else { continue }
+            accessed.append(url)
+        }
+        return accessed
+    }
+
+    /// Resolve the bookmarked URL for a path, if one was granted.
+    public static func resolvedURL(forPath path: String) -> URL? {
+        guard let map = UserDefaults.standard.dictionary(forKey: key) as? [String: Data],
+              let data = map[path]
+        else { return nil }
+        var stale = false
+        return try? URL(
+            resolvingBookmarkData: data,
+            options: [.withSecurityScope],
+            relativeTo: nil,
+            bookmarkDataIsStale: &stale
+        )
+    }
+}
+
 /// Recent-projects registry persisted in UserDefaults (native replacement
 /// for the Tauri app-state `projectRegistry`/recents keys).
 public enum ProjectStore {

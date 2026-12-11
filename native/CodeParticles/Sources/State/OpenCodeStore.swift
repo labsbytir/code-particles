@@ -71,6 +71,9 @@ public final class OpenCodeStore: ObservableObject {
 
     private let server = OpenCodeServer()
     private var api: OpenCodeAPI?
+    /// Kept-alive security-scoped grants (sandbox): project folders and
+    /// OpenCode config/data/binary folders the user explicitly granted.
+    private var grantedAccessURLs: [URL] = []
     private var eventTask: Task<Void, Never>?
     private var startedForProject: String?
 
@@ -109,7 +112,21 @@ public final class OpenCodeStore: ObservableObject {
         await prepare()
     }
 
+    /// Persist grants for user-picked folders and retry discovery.
+    public func grantAccess(urls: [URL]) async {
+        for url in urls {
+            BookmarkStore.saveBookmark(forPath: url.path)
+        }
+        grantedAccessURLs = BookmarkStore.startAllGrantedAccess()
+        await prepare()
+    }
+
     public func prepare(binaryOverride: String? = nil) async {
+        // Re-establish sandbox grants first so detection can stat/exec
+        // the real binary locations outside the container.
+        if grantedAccessURLs.isEmpty {
+            grantedAccessURLs = BookmarkStore.startAllGrantedAccess()
+        }
         phase = .scanning
         let info = await OpenCodeBinary.detect(overridePath: binaryOverride)
         binary = info

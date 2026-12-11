@@ -108,6 +108,14 @@ private struct SetupCard: View {
                         .background(palette.muted.color)
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                     }
+                    Button {
+                        grantAccess()
+                    } label: {
+                        Label("Grant access to OpenCode folders…", systemImage: "folder.badge.gearshape")
+                    }
+                    Text("Code Particles runs in the macOS sandbox container. Grant access to the folders holding your opencode binary and configuration (for example /opt/homebrew/bin and ~/.config/opencode) so it can find and run OpenCode without touching anything else on your Mac.")
+                        .font(.appFont(size: 12))
+                        .foregroundStyle(palette.mutedForeground.color)
                 case .installing:
                     ProgressView("Installing OpenCode…")
                 case .scanning:
@@ -130,6 +138,7 @@ private struct SetupCard: View {
                     HStack(spacing: 10) {
                         Button("Retry") { Task { await store.prepare() } }
                         Button("Upgrade OpenCode") { Task { await store.upgradeBinary() } }
+                        Button("Grant access…") { grantAccess() }
                     }
                 case .idle, .ready, .lockedSharedServer:
                     ProgressView("Connecting to OpenCode…")
@@ -145,6 +154,19 @@ private struct SetupCard: View {
             .padding(24)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private func grantAccess() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = true
+        panel.canCreateDirectories = false
+        panel.prompt = "Grant access"
+        panel.message = "Choose the folders containing your opencode binary and configuration. Code Particles keeps access only to folders you grant here."
+        guard panel.runModal() == .OK, !panel.urls.isEmpty else { return }
+        let urls = panel.urls
+        Task { await store.grantAccess(urls: urls) }
     }
 
     private func logBlock(title: String, lines: [String]) -> some View {
