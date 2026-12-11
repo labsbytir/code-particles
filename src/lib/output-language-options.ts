@@ -4,9 +4,9 @@
  *
  * Currently consumed by:
  *   - Settings → Output: post-create change of the preference
- *   - Create-Project dialog: required choice at project creation
- *     time so a fresh project never starts in the implicit
- *     "auto-detect from whatever text we see first" mode
+ *   - Create-Project dialog: defaults to English at creation time
+ *     (changeable before creating) so a fresh project never starts
+ *     in implicit "auto-detect from whatever text we see first" mode
  *
  * `value` strings are the exact tokens the rest of the codebase
  * compares against (`OutputLanguage` type in stores/wiki-store.ts);

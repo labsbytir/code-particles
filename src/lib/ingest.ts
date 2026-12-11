@@ -1667,8 +1667,8 @@ export function rewriteIngestPathFromTitleForTargetLanguage(
   targetLang: string | undefined,
 ): string {
   const title = extractGeneratedPageTitle(content)
-  // "auto" (the default output language) means "follow the source", so resolve
-  // it from the generated title. The title is the filename authority; using
+  // "auto" means "follow the source", so resolve it from the generated
+  // title. The title is the filename authority; using
   // the whole body lets large SQL/code blocks or English technical prose
   // outweigh a short CJK title and silently retain an ASCII filename.
   const shouldUseCjkFilename = !targetLang || targetLang === "auto"

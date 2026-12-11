@@ -671,7 +671,7 @@ export const useWikiStore = create<WikiState>((set) => ({
     concurrency: 4,
   },
 
-  outputLanguage: "auto",
+  outputLanguage: "English",
 
   proxyConfig: {
     enabled: false,

@@ -61,6 +61,9 @@ beforeEach(() => {
   pendingResponses = []
   streamCallCount = 0
   afterStreamToken = null
+  // Scenarios exercise auto-detection from source content; pin it
+  // explicitly now that the app default output language is English.
+  useWikiStore.getState().setOutputLanguage("auto")
   useReviewStore.setState({ items: [] })
   useActivityStore.setState({ items: [] })
   useChatStore.setState({

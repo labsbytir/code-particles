@@ -459,7 +459,7 @@ function App() {
         loadOutputLanguage(proj.id),
         loadOutputLanguage(),
       ])
-      useWikiStore.getState().setOutputLanguage(projectOutputLang ?? globalOutputLang ?? "auto")
+      useWikiStore.getState().setOutputLanguage(projectOutputLang ?? globalOutputLang ?? "English")
       setSelectedFile(null)
       setFileTree([])
       setActiveView("wiki")
