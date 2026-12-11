@@ -1,6 +1,6 @@
 export const DEFAULT_API_BASE_URL = "http://127.0.0.1:19828"
 
-export interface LlmWikiApiClientOptions {
+export interface CodeParticlesApiClientOptions {
   baseUrl?: string
   token?: string
   fetchImpl?: typeof fetch
@@ -197,12 +197,12 @@ function requireNumber(value: unknown, context: string): number {
   return value
 }
 
-export class LlmWikiApiClient {
+export class CodeParticlesApiClient {
   private readonly baseUrl: string
   private readonly token?: string
   private readonly fetchImpl: typeof fetch
 
-  constructor(options: LlmWikiApiClientOptions = {}) {
+  constructor(options: CodeParticlesApiClientOptions = {}) {
     this.baseUrl = normalizeBaseUrl(options.baseUrl ?? process.env.CODE_PARTICLES_API_BASE_URL ?? process.env.LLM_WIKI_API_BASE_URL)
     this.token = options.token ?? process.env.CODE_PARTICLES_API_TOKEN ?? process.env.LLM_WIKI_API_TOKEN
     this.fetchImpl = options.fetchImpl ?? fetch

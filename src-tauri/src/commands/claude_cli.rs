@@ -658,7 +658,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn claude_working_directory_requires_llm_wiki_project() {
+    async fn claude_working_directory_requires_code_particles_project() {
         assert!(resolve_claude_working_directory(None)
             .await
             .unwrap_err()

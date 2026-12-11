@@ -15,7 +15,7 @@ export class McpProjectBinding {
     const candidate = requested === "current"
       ? current
       : projects.find((project) => project.id === requested || project.path === requested) ?? null
-    if (!candidate) throw new Error(`Unknown LLM Wiki project: ${requested}`)
+    if (!candidate) throw new Error(`Unknown Code Particles project: ${requested}`)
     this.pinned = candidate
     return candidate
   }
@@ -30,7 +30,7 @@ export class McpProjectBinding {
     ) {
       throw new Error(
         `This MCP session is pinned to ${this.pinned.name} (${this.pinned.id}); ` +
-        `project override ${requested} was rejected. Call llm_wiki_set_project to change scope.`,
+        `project override ${requested} was rejected. Call code_particles_set_project to change scope.`,
       )
     }
     return this.pinned.id

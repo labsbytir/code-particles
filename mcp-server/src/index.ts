@@ -8,7 +8,7 @@ import {
   McpError,
 } from "@modelcontextprotocol/sdk/types.js"
 import {
-  LlmWikiApiClient,
+  CodeParticlesApiClient,
   type ApiFileNode,
   type ApiGraphNode,
   type ApiReviewItem,
@@ -24,7 +24,7 @@ const DEFAULT_PROJECT_ID = "current"
 const MAX_TEXT_BYTES = 120_000
 const MAX_WRITE_PAGE_BYTES = 2 * 1024 * 1024
 
-const client = new LlmWikiApiClient()
+const client = new CodeParticlesApiClient()
 const projectBinding = new McpProjectBinding()
 
 const server = new Server(
@@ -35,8 +35,8 @@ const server = new Server(
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: [
     {
-      name: "llm_wiki_status",
-      description: "Check whether the LLM Wiki desktop local API is reachable and list the current project.",
+      name: "code_particles_status",
+      description: "Check whether the Code Particles desktop local API is reachable and list the current project.",
       inputSchema: {
         type: "object",
         properties: {},
@@ -44,8 +44,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       },
     },
     {
-      name: "llm_wiki_projects",
-      description: "List known LLM Wiki projects. The response includes currentProject when the desktop app has an active project.",
+      name: "code_particles_projects",
+      description: "List known Code Particles projects. The response includes currentProject when the desktop app has an active project.",
       inputSchema: {
         type: "object",
         properties: {},
@@ -53,8 +53,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       },
     },
     {
-      name: "llm_wiki_set_project",
-      description: "Pin this MCP process session to one LLM Wiki project. Once pinned, project tools cannot access another project until this tool changes the binding.",
+      name: "code_particles_set_project",
+      description: "Pin this MCP process session to one Code Particles project. Once pinned, project tools cannot access another project until this tool changes the binding.",
       inputSchema: {
         type: "object",
         properties: {
@@ -65,7 +65,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       },
     },
     {
-      name: "llm_wiki_files",
+      name: "code_particles_files",
       description: "List files from a project using the desktop app's API permissions. project_id may be a UUID, filesystem path, or 'current'.",
       inputSchema: {
         type: "object",
@@ -79,7 +79,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       },
     },
     {
-      name: "llm_wiki_read_file",
+      name: "code_particles_read_file",
       description: "Read a text file from a project through the desktop app API. Only public project paths such as wiki/ and raw/sources/ are allowed by the API.",
       inputSchema: {
         type: "object",
@@ -92,7 +92,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       },
     },
     {
-      name: "llm_wiki_reviews",
+      name: "code_particles_reviews",
       description: "List Review tab items from a project. Defaults to unresolved items so agent clients can help manage pending wiki review work.",
       inputSchema: {
         type: "object",
@@ -106,7 +106,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       },
     },
     {
-      name: "llm_wiki_search",
+      name: "code_particles_search",
       description: "Search a project using the same backend keyword/vector retrieval used by the desktop API.",
       inputSchema: {
         type: "object",
@@ -121,8 +121,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       },
     },
     {
-      name: "llm_wiki_chat",
-      description: "Ask the LLM Wiki backend Agent a question about a project. This initial backend Agent uses the desktop API's shared retrieval service and returns references.",
+      name: "code_particles_chat",
+      description: "Ask the Code Particles backend Agent a question about a project. This initial backend Agent uses the desktop API's shared retrieval service and returns references.",
       inputSchema: {
         type: "object",
         properties: {
@@ -146,7 +146,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       },
     },
     {
-      name: "llm_wiki_graph",
+      name: "code_particles_graph",
       description: "Query the project knowledge graph through the desktop app API.",
       inputSchema: {
         type: "object",
@@ -162,7 +162,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       },
     },
     {
-      name: "llm_wiki_rescan_sources",
+      name: "code_particles_rescan_sources",
       description: "Trigger the desktop app's source folder rescan for a project, using the user's Source Watch rules.",
       inputSchema: {
         type: "object",
@@ -173,7 +173,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       },
     },
     {
-      name: "llm_wiki_embed_page",
+      name: "code_particles_embed_page",
       description: "Create or replace the vector index for one existing Markdown page under a project's wiki/ directory.",
       inputSchema: {
         type: "object",
@@ -187,7 +187,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       },
     },
     {
-      name: "llm_wiki_write_page",
+      name: "code_particles_write_page",
       description: "Create or explicitly overwrite one Markdown page under wiki/. Success is returned only after byte-for-byte persistence verification.",
       inputSchema: {
         type: "object",
@@ -208,18 +208,18 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   const args = asObject(request.params.arguments ?? {})
   try {
     switch (request.params.name) {
-      case "llm_wiki_status": {
+      case "code_particles_status": {
         const [health, projects] = await Promise.all([
           client.health(),
           client.projects().catch(() => ({ projects: [], currentProject: null })),
         ])
         return textResult(JSON.stringify({ ...health, ...projects, sessionProject: projectBinding.project }, null, 2))
       }
-      case "llm_wiki_projects": {
+      case "code_particles_projects": {
         await assertMcpEnabled()
         return textResult(JSON.stringify({ ...(await client.projects()), sessionProject: projectBinding.project }, null, 2))
       }
-      case "llm_wiki_set_project": {
+      case "code_particles_set_project": {
         await assertMcpEnabled()
         const requested = stringArg(args.project_id, "project_id")
         const projects = await client.projects()
@@ -231,7 +231,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         }
         return textResult(JSON.stringify({ activeProject: pinned, pinned: true }, null, 2))
       }
-      case "llm_wiki_files": {
+      case "code_particles_files": {
         await assertMcpEnabled()
         const scope = await resolveProjectScope(args)
         const response = await client.files(scope.id, {
@@ -241,14 +241,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         })
         return textResult(withActiveProject(formatFileTree(response.files, response.truncated), scope.project, scope.id))
       }
-      case "llm_wiki_read_file": {
+      case "code_particles_read_file": {
         await assertMcpEnabled()
         const relPath = stringArg(args.path, "path")
         const scope = await resolveProjectScope(args)
         const { path, content } = await client.fileContent(scope.id, relPath)
         return textResult(withActiveProject(`# ${path}\n\n${truncateText(content, MAX_TEXT_BYTES)}`, scope.project, scope.id))
       }
-      case "llm_wiki_reviews": {
+      case "code_particles_reviews": {
         await assertMcpEnabled()
         const scope = await resolveProjectScope(args)
         const reviews = await client.reviews(scope.id, {
@@ -258,7 +258,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         })
         return textResult(withActiveProject(formatReviews(reviews), scope.project, scope.id))
       }
-      case "llm_wiki_search": {
+      case "code_particles_search": {
         await assertMcpEnabled()
         const query = stringArg(args.query, "query")
         const scope = await resolveProjectScope(args)
@@ -268,7 +268,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         })
         return textResult(withActiveProject(formatSearchResults(query, search), scope.project, scope.id))
       }
-      case "llm_wiki_chat": {
+      case "code_particles_chat": {
         await assertMcpEnabled()
         const message = stringArg(args.message, "message")
         const scope = await resolveProjectScope(args)
@@ -285,7 +285,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         })
         return textResult(withActiveProject(formatChatResponse(chat), scope.project, scope.id))
       }
-      case "llm_wiki_graph": {
+      case "code_particles_graph": {
         await assertMcpEnabled()
         const scope = await resolveProjectScope(args)
         const graph = await client.graph(scope.id, {
@@ -299,19 +299,19 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         })
         return textResult(withActiveProject(formatGraph(graph), scope.project, scope.id))
       }
-      case "llm_wiki_rescan_sources": {
+      case "code_particles_rescan_sources": {
         await assertMcpEnabled()
         const scope = await resolveProjectScope(args)
         return textResult(withActiveProject(JSON.stringify(await client.rescan(scope.id), null, 2), scope.project, scope.id))
       }
-      case "llm_wiki_embed_page": {
+      case "code_particles_embed_page": {
         await assertMcpEnabled()
         const path = stringArg(args.path, "path")
         const scope = await resolveProjectScope(args)
         const result = await client.embedPage(path, scope.id, boolArg(args.force, false))
         return textResult(withActiveProject(JSON.stringify(result, null, 2), scope.project, scope.id))
       }
-      case "llm_wiki_write_page": {
+      case "code_particles_write_page": {
         await assertMcpEnabled()
         const path = wikiWritePathArg(args.path)
         const content = writeContentArg(args.content)
@@ -343,7 +343,7 @@ async function assertMcpEnabled(): Promise<void> {
   if (health.mcpEnabled === false) {
     throw new McpError(
       ErrorCode.InvalidRequest,
-      "LLM Wiki MCP access is disabled. Enable Settings -> API + MCP -> Enable MCP access in the desktop app.",
+      "Code Particles MCP access is disabled. Enable Settings -> API + MCP -> Enable MCP access in the desktop app.",
     )
   }
 }
@@ -451,7 +451,7 @@ function truncateText(value: string, maxBytes: number): string {
 function formatFileTree(files: ApiFileNode[], truncated = false): string {
   if (files.length === 0) return "No files found."
   const lines: string[] = truncated
-    ? ["[warning] File tree was truncated by the LLM Wiki API maxFiles limit.", ""]
+    ? ["[warning] File tree was truncated by the Code Particles API maxFiles limit.", ""]
     : []
   const walk = (nodes: ApiFileNode[], depth: number) => {
     for (const node of nodes) {
@@ -488,7 +488,7 @@ function formatSearchResults(query: string, search: { results: ApiSearchResult[]
 
 function formatChatResponse(chat: ApiChatResponse): string {
   const lines = [
-    "# LLM Wiki Agent response",
+    "# Code Particles Agent response",
     "",
     `Session: ${chat.sessionId || "(none)"}`,
     chat.mode ? `Mode: ${chat.mode}` : null,
@@ -593,6 +593,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err) => {
-  console.error("Failed to start LLM Wiki MCP server:", err)
+  console.error("Failed to start Code Particles MCP server:", err)
   process.exit(1)
 })
