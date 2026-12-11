@@ -71,6 +71,8 @@ public final class OpenCodeStore: ObservableObject {
 
     private let server = OpenCodeServer()
     private var api: OpenCodeAPI?
+    private var promptedForBinaryGrant = false
+    private var sessionSpawnConsent: Set<String> = []
     /// Kept-alive security-scoped grants (sandbox): project folders and
     /// OpenCode config/data/binary folders the user explicitly granted.
     private var grantedAccessURLs: [URL] = []
@@ -128,31 +130,104 @@ public final class OpenCodeStore: ObservableObject {
             grantedAccessURLs = BookmarkStore.startAllGrantedAccess()
         }
         phase = .scanning
-        let info = await OpenCodeBinary.detect(overridePath: binaryOverride)
+        let override = binaryOverride ?? UserDefaults.standard.string(forKey: "opencodeBinaryPath")
+        let info = await OpenCodeBinary.detect(overridePath: override)
         binary = info
         guard let binaryPath = info.path else {
             phase = .binaryMissing
+            // Sandboxed detection cannot see binaries outside the
+            // container. Ask once per session before showing the card.
+            if !promptedForBinaryGrant && grantedAccessURLs.isEmpty {
+                promptedForBinaryGrant = true
+                let home = FileManager.default.homeDirectoryForCurrentUser.path
+                let decision = await PermissionCenter.shared.prompt(AccessRequest(
+                    title: "Allow access to your OpenCode installation?",
+                    message: "Code Particles runs in a sandbox container and could not find the opencode binary outside it. Grant access to the folders below so it can locate and run your existing OpenCode. Nothing outside the folders you pick is touched.",
+                    paths: [
+                        "/opt/homebrew/bin",
+                        home + "/.opencode",
+                        home + "/.config/opencode",
+                        home + "/.local/share/opencode",
+                    ],
+                    consentKey: "opencode-folders"
+                ))
+                if decision != .denied {
+                    promptForFoldersAndGrant()
+                }
+            }
             return
         }
         await connect(binaryURL: URL(fileURLWithPath: binaryPath))
     }
 
+    /// System folder panel for sandbox grants (binary/config/data dirs).
+    public func promptForFoldersAndGrant() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = true
+        panel.canCreateDirectories = false
+        panel.prompt = "Grant access"
+        panel.message = "Choose the folders containing your opencode binary and configuration. Code Particles keeps access only to folders you grant here."
+        guard panel.runModal() == .OK, !panel.urls.isEmpty else { return }
+        let urls = panel.urls
+        Task { await grantAccess(urls: urls) }
+    }
+
+    private func ensureSpawnConsent(_ binaryURL: URL) async -> Bool {
+        let key = "spawn:" + binaryURL.path
+        if PermissionCenter.shared.hasConsent(key) || sessionSpawnConsent.contains(binaryURL.path) {
+            return true
+        }
+        let decision = await PermissionCenter.shared.prompt(AccessRequest(
+            title: "Run OpenCode in the background?",
+            message: "Code Particles will start your opencode binary as a background server inside its sandbox container. It can read the folders you granted and your project folder, and listen on a local port. It stops when Code Particles quits.",
+            paths: [binaryURL.path],
+            command: "\(binaryURL.path) serve --hostname 127.0.0.1 --port 0",
+            consentKey: key
+        ))
+        switch decision {
+        case .denied:
+            return false
+        case .once:
+            sessionSpawnConsent.insert(binaryURL.path)
+            return true
+        case .always:
+            return true
+        }
+    }
+
     public func connect(binaryURL: URL) async {
         phase = .attaching
+        let manual = UserDefaults.standard.string(forKey: "opencodeServerURL")
+
+        // 1) Attach to an already-running server when one answers.
+        if let attached = try? await server.attachOnly(manualURLString: manual) {
+            api = OpenCodeAPI(baseURL: attached.baseURL, password: attached.password)
+            phase = .ready(owned: false)
+            serverLog = await server.logTail
+            startEventLoop(baseURL: attached.baseURL, password: attached.password)
+            await loadCatalogAndSessions()
+            return
+        }
+
+        // 2) Nothing attachable (absent or auth-locked): spawning our own
+        // background instance is a container exit — ask first.
+        guard await ensureSpawnConsent(binaryURL) else {
+            phase = .error("Permission denied to run \(binaryURL.path).")
+            serverLog = await server.logTail
+            return
+        }
+        phase = .spawning
         do {
-            let manual = UserDefaults.standard.string(forKey: "opencodeServerURL")
-            let (baseURL, password, owned) = try await server.attachOrSpawn(
-                binary: binaryURL,
-                manualURLString: manual
-            )
-            api = OpenCodeAPI(baseURL: baseURL, password: password)
-            phase = .ready(owned: owned)
+            let spawned = try await server.spawn(binary: binaryURL)
+            api = OpenCodeAPI(baseURL: spawned.baseURL, password: spawned.password)
+            phase = .ready(owned: true)
             serverLog = await server.logTail
             if await server.lockedServerFound {
-                phase = .ready(owned: owned)
                 globalError = "A shared OpenCode server was found but is auth-locked; using a separate background instance so other apps are unaffected."
             }
-            startEventLoop(baseURL: baseURL, password: password)
+            startEventLoop(baseURL: spawned.baseURL, password: spawned.password)
             await loadCatalogAndSessions()
         } catch {
             phase = .error(error.localizedDescription)
@@ -174,6 +249,16 @@ public final class OpenCodeStore: ObservableObject {
 
     public func installBinary() async {
         guard case .curlScript(let command) = OpenCodeBinary.installPlan() else { return }
+        let decision = await PermissionCenter.shared.prompt(AccessRequest(
+            title: "Run the OpenCode installer?",
+            message: "This downloads and runs the official OpenCode installer, which writes files under your home directory (~/.opencode/bin).",
+            command: command,
+            consentKey: "install:official-script"
+        ))
+        guard decision != .denied else {
+            binaryLog.append("Cancelled: permission denied.")
+            return
+        }
         phase = .installing
         binaryLog = []
         let result = await ProcessRunner.run(
@@ -189,6 +274,17 @@ public final class OpenCodeStore: ObservableObject {
 
     public func upgradeBinary() async {
         guard let binaryPath = binary?.path else { return }
+        let decision = await PermissionCenter.shared.prompt(AccessRequest(
+            title: "Run OpenCode upgrade?",
+            message: "This runs the upgrade command of your installed OpenCode binary, modifying the installation outside the sandbox container.",
+            paths: [binaryPath],
+            command: "\(binaryPath) upgrade",
+            consentKey: "upgrade:" + binaryPath
+        ))
+        guard decision != .denied else {
+            binaryLog.append("Cancelled: permission denied.")
+            return
+        }
         binaryLog = []
         _ = await ProcessRunner.run(executable: binaryPath, arguments: ["upgrade"], timeout: 600)
         await stop()

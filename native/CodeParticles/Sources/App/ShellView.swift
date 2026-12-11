@@ -4,6 +4,7 @@ import SwiftUI
 /// project file-tree column (hidden for standalone views), content.
 struct ShellView: View {
     @StateObject private var appState = AppState()
+    @ObservedObject private var permissionCenter = PermissionCenter.shared
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -25,7 +26,17 @@ struct ShellView: View {
         }
         }
         .background(palette.background.color)
-        .onAppear { appState.restoreLastProject() }
+        .onAppear { Task { await appState.restoreLastProject() } }
+        .sheet(isPresented: Binding(
+            get: { permissionCenter.pending != nil },
+            set: { if !$0 { permissionCenter.denyPending() } }
+        )) {
+            if let request = permissionCenter.pending {
+                PermissionPromptView(request: request) { decision in
+                    permissionCenter.respond(decision)
+                }
+            }
+        }
     }
 
     @ViewBuilder

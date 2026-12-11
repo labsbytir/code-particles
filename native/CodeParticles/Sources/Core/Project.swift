@@ -21,12 +21,14 @@ public enum ProjectError: Error, LocalizedError {
     case directoryExists(String)
     case invalidProject(String)
     case io(String)
+    case permissionDenied(String)
 
     public var errorDescription: String? {
         switch self {
         case let .directoryExists(path): return "Directory already exists: '\(path)'"
         case let .invalidProject(message): return message
         case let .io(message): return message
+        case let .permissionDenied(path): return "Permission denied: '\(path)' is outside the app container and access was not granted."
         }
     }
 }
@@ -281,6 +283,14 @@ public enum BookmarkStore {
         var map = (UserDefaults.standard.dictionary(forKey: key) as? [String: Data]) ?? [:]
         map[path] = data
         UserDefaults.standard.set(map, forKey: key)
+    }
+
+    /// True when a saved bookmark covers this path (exact or ancestor).
+    public static func hasGrant(forPath path: String) -> Bool {
+        guard let map = UserDefaults.standard.dictionary(forKey: key) as? [String: Data] else { return false }
+        return map.keys.contains { granted in
+            path == granted || path.hasPrefix(granted.hasSuffix("/") ? granted : granted + "/")
+        }
     }
 
     /// Start accessing every granted folder; returned URLs must be kept

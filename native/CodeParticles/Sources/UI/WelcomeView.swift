@@ -144,23 +144,31 @@ struct WelcomeView: View {
     }
 
     private func open(path: String) {
-        do {
-            try appState.openProject(atPath: path)
-        } catch {
-            errorText = error.localizedDescription
+        Task {
+            do {
+                try await appState.openProject(atPath: path)
+            } catch {
+                errorText = error.localizedDescription
+            }
         }
     }
 
     private func create() {
-        do {
-            try appState.createProject(
-                name: name.trimmingCharacters(in: .whitespaces),
-                parentPath: parentPath.trimmingCharacters(in: .whitespaces),
-                templateID: templateID,
-                outputLanguage: outputLanguage
-            )
-        } catch {
-            errorText = error.localizedDescription
+        let trimmedName = name.trimmingCharacters(in: .whitespaces)
+        let trimmedParent = parentPath.trimmingCharacters(in: .whitespaces)
+        let template = templateID
+        let language = outputLanguage
+        Task {
+            do {
+                try await appState.createProject(
+                    name: trimmedName,
+                    parentPath: trimmedParent,
+                    templateID: template,
+                    outputLanguage: language
+                )
+            } catch {
+                errorText = error.localizedDescription
+            }
         }
     }
 

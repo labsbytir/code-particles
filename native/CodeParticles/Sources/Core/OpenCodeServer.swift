@@ -12,15 +12,6 @@ public enum OpenCodeServerError: Error, LocalizedError {
     }
 }
 
-/// Attach-or-spawn lifecycle for the OpenCode server.
-///
-/// Attach order: manual URL (Settings) → listening opencode ports found
-/// via `lsof` → 127.0.0.1:4096. A candidate answering 200 on
-/// `GET /api/model` without auth is attached as a client (never killed by
-/// us). A 401 candidate is remembered as "locked" but we fall through to
-/// spawning our own background instance — separate port and password, so
-/// other apps sharing the machine keep working untouched. Only a server
-/// we spawned (`owned`) is ever terminated.
 /// Thread-safe holder for the spawned child so app termination can kill
 /// it synchronously (actor-isolated async stop races process exit and
 /// previously orphaned servers on every relaunch).
@@ -47,6 +38,16 @@ public final class OpenCodeChildBox: @unchecked Sendable {
     }
 }
 
+/// Attach-or-spawn lifecycle for the OpenCode server.
+///
+/// Attach order: manual URL (Settings) → listening opencode ports found
+/// via `lsof` → 127.0.0.1:4096. A candidate answering 200 on
+/// `GET /api/model` without auth is attached as a client (never killed by
+/// us). A 401 candidate is remembered as "locked" but we fall through to
+/// spawning our own background instance — separate port and password, so
+/// other apps sharing the machine keep working untouched. Only a server
+/// we spawned (`owned`) is ever terminated. Spawning is gated by the
+/// caller's permission prompt (see OpenCodeStore.ensureSpawnConsent).
 public actor OpenCodeServer {
     public nonisolated let childBox = OpenCodeChildBox()
 
@@ -59,14 +60,17 @@ public actor OpenCodeServer {
     private var process: Process?
     private var listenURL: URL?
 
+    public enum AttachError: Error {
+        case notFound
+        case locked
+    }
+
     public init() {}
 
-    public func attachOrSpawn(binary: URL, manualURLString: String?) async throws -> (baseURL: URL, password: String?, owned: Bool) {
-        if let baseURL, let password = password, owned {
-            return (baseURL, password, true)
-        }
+    /// Try existing servers only. Returns (baseURL, nil password) on attach.
+    public func attachOnly(manualURLString: String?) async throws -> (baseURL: URL, password: String?) {
         if let baseURL, !owned {
-            return (baseURL, nil, false)
+            return (baseURL, nil)
         }
         lockedServerFound = false
 
@@ -86,14 +90,21 @@ public actor OpenCodeServer {
                 baseURL = candidate
                 password = nil
                 owned = false
-                return (candidate, nil, false)
+                return (candidate, nil)
             }
             if status == 401 {
                 lockedServerFound = true
             }
         }
+        throw lockedServerFound ? AttachError.locked : AttachError.notFound
+    }
 
-        // Nothing attachable: spawn our own background instance.
+    /// Spawn our own background instance and wait until ready.
+    public func spawn(binary: URL) async throws -> (baseURL: URL, password: String) {
+        if owned, let baseURL, let password {
+            return (baseURL, password)
+        }
+        listenURL = nil
         let generatedPassword = UUID().uuidString.replacingOccurrences(of: "-", with: "")
         let (spawnedProcess, lines) = try ProcessRunner.spawnStreaming(
             executable: binary.path,
@@ -103,33 +114,27 @@ public actor OpenCodeServer {
         process = spawnedProcess
         childBox.set(spawnedProcess)
 
-        let deadline = Date().addingTimeInterval(30)
         Task { [weak self] in
             for await line in lines {
                 guard let self else { return }
                 await self.appendLog(line)
             }
         }
-        var discovered: URL?
-        while discovered == nil, Date() < deadline {
-            discovered = listenURL
-            if discovered == nil {
-                try? await Task.sleep(nanoseconds: 200_000_000)
-                if !spawnedProcess.isRunning { break }
-            }
+        let deadline = Date().addingTimeInterval(30)
+        while listenURL == nil, Date() < deadline {
+            if !spawnedProcess.isRunning { break }
+            try? await Task.sleep(nanoseconds: 200_000_000)
         }
-        discovered = listenURL
 
-        guard let discovered else {
+        guard let discovered = listenURL ?? baseURL else {
             let tail = logTail.suffix(12).joined(separator: "\n")
             spawnedProcess.terminate()
+            childBox.set(nil)
             process = nil
             throw OpenCodeServerError.notReady(
                 "OpenCode server did not report a listen URL.\n\(tail)")
         }
 
-        // Health probe with auth until the models endpoint answers 200
-        // with a parseable {data:[...]} payload (not an HTML fallback).
         var ready = false
         while Date() < deadline {
             if await Self.probeIsModelsEndpoint(baseURL: discovered, password: generatedPassword) {
@@ -141,6 +146,7 @@ public actor OpenCodeServer {
         guard ready else {
             let tail = logTail.suffix(12).joined(separator: "\n")
             spawnedProcess.terminate()
+            childBox.set(nil)
             process = nil
             throw OpenCodeServerError.notReady(
                 "OpenCode server started but never became ready.\n\(tail)")
@@ -149,7 +155,7 @@ public actor OpenCodeServer {
         baseURL = discovered
         password = generatedPassword
         owned = true
-        return (discovered, generatedPassword, true)
+        return (discovered, generatedPassword)
     }
 
     public func stop() async {
@@ -223,7 +229,6 @@ public actor OpenCodeServer {
         var ports = Set<Int>()
         for line in (output.stdout + output.stderr).split(separator: "\n") {
             guard line.lowercased().contains("opencode") else { continue }
-            // NAME column looks like 127.0.0.1:49374 — take trailing :port.
             if let colon = line.lastIndex(of: ":"),
                let port = Int(line[line.index(after: colon)...].prefix(while: { $0.isNumber })) {
                 ports.insert(port)
